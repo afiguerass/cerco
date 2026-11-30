@@ -536,6 +536,37 @@ Ahora el espejo es una clase (`gv-espejo`) que se pone **solo con la cámara en 
 Prueba nueva: con la cámara sí hay espejo; con un vídeo de la galería no lo hay en ningún
 momento, tampoco mientras se prepara.
 
+## Orden del recorrido y avisos sin leer (30 de noviembre)
+Pedido por Asish después de la reunión con su socio. Tres cosas:
+
+1. **El recorrido, en orden de fecha**, lo viejo arriba y lo nuevo abajo.
+   - Profesional: el bloque de la entrevista salía **encima** del seguimiento y el del
+     contrato se metía justo después del «¡Enhorabuena!». Ahora cada bloque lleva su
+     fecha (`data-f`) y se coloca solo, también los que añaden otros archivos.
+   - Clínica: se ordenan **solo** los cuatro bloques del recorrido (mensajes, valoración
+     de la entrevista, contrato y plan de acogida). El vídeo, los datos, el contacto y
+     los botones no se mueven, como pidió.
+2. **Avisos con número** en los dos lados, con etiqueta «Nuevo» en la tarjeta que los
+   tiene, que se van al abrirla y se actualizan solos.
+   - Clínica: Candidatos, Buscar talento y Agenda.
+   - Profesional: Mis solicitudes e Inicio.
+3. **La entrevista confirmada** sale en el Inicio del profesional con su día y su hora.
+   Antes, una vez confirmada, no aparecía en ninguna parte del Inicio.
+
+**Lo que cada persona ya ha visto se guarda en la nube** (`vistos/{su uid}`, con sus
+reglas y 4 pruebas), para que valga igual en el móvil y en el ordenador. Ahí no hay datos
+de nadie: solo identificadores de cosas suyas y una marca corta de por dónde iba.
+
+**El aviso solo salta por lo que hace la otra parte.** Si contara también lo propio, a la
+clínica le saldría aviso de sí misma al abrir una ficha (que la pasa a «vista») y al
+profesional al confirmar una entrevista.
+
+**Al estrenarlo**, las solicitudes que ya existen salen como no leídas de golpe: nunca se
+han marcado en este sistema. Se arregla abriéndolas una vez.
+
+**Pendiente menor:** el documento de lo visto crece con cada solicitud. Para un piloto no
+es nada, pero si algún día hay miles habría que ir limpiando las viejas.
+
 ## Pendiente para más adelante
 - **Reglas de seguridad: puntos mejorables** (previsto en la Fase 3):
   - Cualquier cuenta puede crearse un documento en `clinicas/{su uid}` y así leer `talento`, que de todas formas es anónimo.

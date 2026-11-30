@@ -75,11 +75,14 @@ function escucharSols(){
     l.forEach(function(s){ _intVistos[s.id] = !!s.interesa; _estadosVistos[s.id] = s.estado; _msgsVistos[s.id] = (s.mensajes||[]).length; _citasVistas[s.id] = s.cita ? s.cita.v + '|' + s.cita.estado : ''; });
     primer = false;
     S.sols = l; S.solsCargadas = true;
+    try{ if(window.CERCO_avisosProArrancar) CERCO_avisosProArrancar(); }catch(e){}
     refrescar();
   }, function(){ S.solsCargadas = true; refrescar(); });
 }
 
 function refrescarBadge(){
+  // los avisos los lleva profesional/11-avisos.js, que además los guarda en la nube
+  if(window.CERCO_pintarAvisosPro) return CERCO_pintarAvisosPro();
   var n = Nube.uid ? pendientesC() : 0;
   ['nav-cnt','tab-cnt'].forEach(function(id){ var e = $(id); if(!e) return; e.textContent = n; e.style.display = n ? '' : 'none'; });
 }

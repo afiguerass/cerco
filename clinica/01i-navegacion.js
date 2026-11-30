@@ -114,6 +114,11 @@ window.showScreen = function(id){
   if(id === 'agenda' && window.CERCO_agendaAlMostrar) CERCO_agendaAlMostrar();
   // «Buscar talento» trae la primera página al entrar (clinica/17-buscar-talento.js)
   if(id === 'buscar' && window.CERCO_buscarAlMostrar) CERCO_buscarAlMostrar();
+  // Al entrar, lo de esa pantalla deja de estar sin leer (clinica/18-avisos.js)
+  try{
+    if(id === 'agenda' && window.CERCO_vistoAgenda) CERCO_vistoAgenda();
+    if(id === 'buscar' && window.CERCO_vistoInvitaciones) CERCO_vistoInvitaciones();
+  }catch(x){}
   // El formulario de oferta se prepara al abrirlo (clinica/13-formulario-oferta.js)
   if(pedida === 'crear-oferta' && window.CERCO_formularioOfertaListo) setTimeout(CERCO_formularioOfertaListo, 50);
   return r;

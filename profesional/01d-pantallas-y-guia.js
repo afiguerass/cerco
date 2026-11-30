@@ -425,9 +425,28 @@ function pintarSolicitudes(){
       + '</div>'
       + '<div class="sol-r">'+pillEstado(s.estado, s)+svg('right','#C1C7D0',16)+'</div></div>';
   }).join('');
+  // las etiquetas «Nuevo» se ponen después de dibujar la lista (11-avisos.js)
+  try{ if(window.CERCO_marcarTarjetasPro) CERCO_marcarTarjetasPro(); }catch(e){}
 }
 
 function buscarSol(id){ for(var i=0;i<S.sols.length;i++) if(S.sols[i].id === id) return S.sols[i]; return null; }
+/* Coloca los bloques del recorrido por fecha, de lo más viejo a lo más nuevo.
+   Lo usan los dos lados; cada bloque dice su fecha en «data-f». */
+function ordenarRecorrido(id){
+  var box = $(id || 'sd-recorrido'); if(!box) return;
+  [].slice.call(box.children)
+    .sort(function(a, b){ return String(a.dataset.f || '').localeCompare(String(b.dataset.f || '')); })
+    .forEach(function(n){ box.appendChild(n); });
+}
+/* Un paso del recorrido, con su fecha. Si no hay nada que enseñar no se mete
+   nada: así no quedan huecos vacíos ordenándose entre medias. */
+function paso(html, fecha){
+  return html ? '<div class="sd-paso" data-f="' + esc(fecha || '') + '">' + html + '</div>' : '';
+}
+function ultimoMensaje(s){
+  var m = s.mensajes || [];
+  return (m.length ? m[m.length - 1].f : '') || s.fecha || '';
+}
 function fechaDe(s, e){
   var h = s.historial || [];
   for(var i=h.length-1;i>=0;i--) if(h[i].estado === e) return h[i].fecha;
@@ -438,6 +457,7 @@ function pintarSolicitud(){
   var r = _pintarSolicitudBase.apply(this, arguments);
   if(window.CERCO_solicitudPie) CERCO_solicitudPie.apply(this, arguments);
   if(window.CERCO_solicitudIncorporacion) CERCO_solicitudIncorporacion.apply(this, arguments);
+  ordenarRecorrido('sd-recorrido');   // cuando ya están todos los bloques
   return r;
 }
 function _pintarSolicitudBase(){
@@ -450,11 +470,11 @@ function _pintarSolicitudBase(){
     {k:'enviada', t:'Petición enviada', n:'La clínica sabe que quieres conocerla ('+esc((s.modo||'visita presencial').toLowerCase())+').'},
     {k:'vista', t:'Vista por la clínica', n:'La clínica ha abierto tu perfil.'},
     {k:'final', t: e==='caducada' ? 'No contestaron en '+diasCaduca()+' días' : e==='entrevista' ? 'Te proponen día y hora' : (e==='descartada' ? 'Ahora no pueden recibirte' : (e==='retirada' ? 'Has retirado la petición' : 'Respuesta de la clínica')),
-     n: e==='caducada' ? 'Hemos cerrado la petición para que no esperes más.' : e==='entrevista' ? (s.cita ? 'Confirma el día o pide otro aquí arriba.' : 'Mira su mensaje.') : (e==='descartada' ? 'Puedes solicitar la oferta igualmente: la revisarán.' : (e==='retirada' ? 'La clínica ya no la verá como activa.' : 'Te avisaremos aquí en cuanto contesten.'))}
+     n: e==='caducada' ? 'Hemos cerrado la petición para que no esperes más.' : e==='entrevista' ? (s.cita ? 'Confirma el día o pide otro aquí abajo.' : 'Mira su mensaje.') : (e==='descartada' ? 'Puedes solicitar la oferta igualmente: la revisarán.' : (e==='retirada' ? 'La clínica ya no la verá como activa.' : 'Te avisaremos aquí en cuanto contesten.'))}
   ] : [
     {k:'enviada', t:'Solicitud enviada', n:'Tu CV resumido y tu perfil han llegado a la clínica.'},
     {k:'vista', t: s.interesa ? 'Les interesas' : 'Vista por la clínica', n: s.interesa ? 'La clínica ha marcado tu perfil como «Me interesa»: sigues en el proceso. El siguiente paso es que te propongan entrevista.' : 'La clínica ha abierto tu perfil.'},
-    {k:'entrevista', t:'Entrevista', n: e === 'entrevista' ? (s.cita ? 'El día y la hora están arriba.' : 'La clínica te propondrá día y hora.') : (fechaDe(s,'entrevista') ? (s.cita ? (new Date(s.cita.fecha) > new Date() ? 'Será el ' : 'Fue el ') + fechaCitaC(s.cita.fecha).toLowerCase() + '.' : 'Hecha.') : 'Si la clínica quiere conocerte, te propondrá día y hora aquí.')},
+    {k:'entrevista', t:'Entrevista', n: e === 'entrevista' ? (s.cita ? 'El día y la hora están abajo.' : 'La clínica te propondrá día y hora.') : (fechaDe(s,'entrevista') ? (s.cita ? (new Date(s.cita.fecha) > new Date() ? 'Será el ' : 'Fue el ') + fechaCitaC(s.cita.fecha).toLowerCase() + '.' : 'Hecha.') : 'Si la clínica quiere conocerte, te propondrá día y hora aquí.')},
     {k:'final', t: e==='caducada' ? 'La clínica no contestó en '+diasCaduca()+' días' : e==='contratada' ? '¡Te han elegido!' : (e==='descartada' ? 'No han seguido con tu candidatura' : (e==='retirada' ? 'Has retirado la solicitud' : 'Decisión de la clínica')),
      n: e==='caducada' ? 'Hemos cerrado la solicitud para que no esperes más.' + (['auto','preguntar'].indexOf((S.perfil||{}).rebote) > -1 ? ' Te estamos buscando otra clínica que encaje.' : ' Activa el efecto rebote en tu perfil y te buscamos otra.') : e==='contratada' ? 'La clínica te llamará para concretar la incorporación.' : (e==='descartada' ? 'Esta vez han elegido otro perfil.' + (['auto','preguntar'].indexOf((S.perfil||{}).rebote) > -1 ? ' CERCO ya te está buscando otra clínica a la que le falte tu perfil.' : ' Sigue probando: hay más ofertas que te encajan.') : (e==='retirada' ? 'La clínica ya no verá esta solicitud como activa.' : 'Te avisaremos aquí en cuanto decidan.'))}
   ];
@@ -480,7 +500,9 @@ function _pintarSolicitudBase(){
   var enCurso = e === 'enviada' || e === 'vista';
   var hh = (Date.now() - new Date(s.fecha)) / 3600000;
   var of = buscarOferta(s.ofertaId);
-  marcarVistosC(s); setTimeout(refrescarBadge, 0);
+  marcarVistosC(s);
+  try{ if(window.CERCO_vistoSol) CERCO_vistoSol(s.id); }catch(e){}
+  setTimeout(refrescarBadge, 0);
   box.innerHTML = back
     + '<div class="eyebrow" style="'+(V?'color:#66328A;':'')+'">'+(V?'CONOCER LA CLÍNICA':'SOLICITUD')+'</div>'
     + '<h1 class="t">'+esc(s.ofertaTitulo)+'</h1>'
@@ -490,11 +512,16 @@ function _pintarSolicitudBase(){
     + (!of && (enCurso || e === 'entrevista') ? '<div class="aviso">'+svg('info','#8A5A00',16)+'<span>La clínica ha pausado o cerrado esta oferta. Tu '+(V?'petición':'solicitud')+' sigue abierta hasta que te contesten.</span></div>' : '')
     + (s.origen === 'rebote' ? '<div class="aviso aviso-reb">'+svg('rebote','#66328A',16)+'<span><b>Te presentó CERCO.</b> '+esc(s.rebote && s.rebote.motivoC ? s.rebote.motivoC : 'Tu perfil encaja con lo que buscan.')+'</span></div>' : '')
     + (s.destacada ? '<div class="aviso aviso-dest">'+svg('star','#B45309',16)+'<span>Solicitud destacada: la clínica la ve arriba del todo.</span></div>' : '')
-    + (e === 'entrevista' ? bloqueCitaC(s) : '')
-    + '<div class="card"><h3>Seguimiento</h3><div class="tl">'+tl+'</div></div>'
-    + bloqueValorar(s)
-    + bloqueMensajesC(s)
     + (s.mensaje ? '<div class="card"><h3>Tu mensaje inicial</h3><p class="txt">'+esc(s.mensaje)+'</p></div>' : '')
+    + '<div class="card"><h3>Seguimiento</h3><div class="tl">'+tl+'</div></div>'
+    // Todo lo que va pasando, en orden de fecha y con lo más nuevo abajo: la
+    // gente baja para seguir lo que ha ocurrido. Cada bloque lleva su fecha en
+    // «data-f» y se coloca solo (también los que añaden otros archivos).
+    + '<div id="sd-recorrido">'
+    +   paso(e === 'entrevista' ? bloqueCitaC(s) : '', fechaDe(s,'entrevista') || s.fecha)
+    +   paso(bloqueMensajesC(s), ultimoMensaje(s))
+    +   paso(bloqueValorar(s), fechaDe(s, e) || s.fecha)
+    + '</div>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap;">'
     +   (of ? '<button class="btn btn-s" onclick="ir(\'oferta\',\''+esc(s.ofertaId)+'\')">Ver la oferta</button>' : '')
     +   (V && !solDeOferta(s.ofertaId) && buscarOferta(s.ofertaId) ? '<button class="btn btn-p" onclick="modalSolicitar(\''+esc(s.ofertaId)+'\')">Solicitar la oferta</button>' : '')

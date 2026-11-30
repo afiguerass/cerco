@@ -154,12 +154,15 @@
         if(T.invs.length && typeof showToast === 'function') l.forEach(function(i){ if(antes[i.id] === 'pendiente' && i.estado === 'rechazada') showToast('Un profesional al que invitaste ha dicho que esta vez no'); });
         T.invs = l; pintarTalento();
         if(window.CERCO_buscarPintar) CERCO_buscarPintar();
+        if(window.CERCO_pintarAvisos) CERCO_pintarAvisos();
       }, function(){});
     }catch(x){}
   }
   // «Buscar talento» también las necesita, aunque la clínica no haya pasado por
   // Candidatos (clinica/17-buscar-talento.js)
   window.CERCO_cargarInvitaciones = function(){ try{ cargarTalento(); }catch(x){} };
+  // Las invitaciones enviadas, para contar avisos (clinica/18-avisos.js)
+  window.CERCO_invitaciones = function(){ return T.invs || []; };
   function invitacionesSemana(){ return T.invs.filter(function(i){ return diasDesde(i.fecha) < 7; }).length; }
   function invDe(t, o){ for(var i=0;i<T.invs.length;i++){ var x = T.invs[i]; if(x.candidatoUid === t.uid && (!o || String(x.ofertaId) === String(o.id))) return x; } return null; }
   function contenedor(){

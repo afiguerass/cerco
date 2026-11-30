@@ -221,6 +221,7 @@
       }
       _primera = false;
       try{ if(window.CERCO_contratadosAlEquipo) CERCO_contratadosAlEquipo(); }catch(x){}
+      try{ if(window.CERCO_avisosArrancar) CERCO_avisosArrancar(); }catch(x){}
       try{ CDB.renderTodo(); }catch(x){}
       try{ if(typeof pintarOfertasReales === 'function') pintarOfertasReales(); }catch(x){}
       // si ha cambiado la solicitud de la ficha abierta, se pone al día
@@ -439,6 +440,7 @@
     ['CERCO_fichaGuardar', 'CERCO_fichaValorarYPlan', 'CERCO_fichaInteresYCita', 'CERCO_fichaCorreoYContrato']   // 09, 10, 12, 14
       .forEach(function(parte){ if(window[parte]) window[parte](id, modo); });
     if(antes) CERCO_fichaDespues(id, modo, antes);                      // ficha a pantalla completa (16)
+    try{ if(window.CERCO_vistoCandidato) CERCO_vistoCandidato(id); }catch(x){}   // ya no es novedad (18)
     return r;
   };
   var _abrirFichaBase = function(id, modo){

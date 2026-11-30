@@ -100,6 +100,33 @@
   };
 
   function pasar(nodo, destino){ if(nodo && destino) destino.appendChild(nodo); }
+  function fechaHist(c, estado){
+    var h = (c.historial || []).filter(function(x){ return x.estado === estado; }).slice(-1)[0];
+    return h ? h.fecha : '';
+  }
+  /* El recorrido (mensajes, valoración de la entrevista, contrato y plan de
+     acogida) en orden de fecha, con lo más nuevo abajo: la gente baja para
+     seguir lo que ha pasado. Solo se mueven estos bloques entre ellos; el
+     vídeo, los datos, el contacto y los botones se quedan donde están. */
+  var ORDEN = { 'fs-msgs':0, 'mk-val':1, 'ct-card':2, 'mk-plan':3 };
+  function ordenarRecorrido(c){
+    var ancho = $('fs-ancho'); if(!ancho) return;
+    var msgs = $('fs-msgs'); if(msgs) ancho.appendChild(msgs);
+    var fin = fechaHist(c, 'contratada') || fechaHist(c, 'descartada') || c.fecha || '';
+    var cuando = {
+      'fs-msgs': (((c.mensajes || []).slice(-1)[0] || {}).f) || c.fecha || '',
+      'mk-val': fechaHist(c, 'entrevista') || c.fecha || '',
+      'ct-card': (c.contrato && c.contrato.f) || fin,
+      'mk-plan': (c.contrato && c.contrato.f) || fin
+    };
+    var hijos = [].slice.call(ancho.children);
+    hijos.forEach(function(n){ n.dataset.f = cuando[n.id] || c.fecha || ''; });
+    hijos.sort(function(a, b){
+      // a igual fecha (contrato y plan de acogida llegan juntos), el orden natural
+      return String(a.dataset.f || '').localeCompare(String(b.dataset.f || ''))
+        || ((ORDEN[a.id] || 0) - (ORDEN[b.id] || 0));
+    }).forEach(function(n){ ancho.appendChild(n); });
+  }
 
   function pintar(id){
     var m = $('modal-cand'); if(!m || m.dataset.stub) return;
@@ -230,6 +257,7 @@
       [].slice.call(acciones.querySelectorAll('#ct-card, .mk-card')).forEach(function(n){ n.classList.add('card'); ancho.appendChild(n); });
     }
     var mc = $('fs-msgs'); traer.forEach(function(n){ pasar(n, mc); }); if(!mc.children.length) mc.remove();
+    ordenarRecorrido(c);
     if(guard) pasar(guard, $('fs-guard-slot'));
     if(cvVer) pasar(cvVer, $('fs-cv')); if(cvBajar) pasar(cvBajar, $('fs-cv'));
     if(!$('fs-cv').children.length) $('fs-cv').remove();

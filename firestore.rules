@@ -144,6 +144,17 @@ service cloud.firestore {
       allow delete: if esPropietario(uid);
     }
 
+    /* ---------- LO QUE CADA PERSONA YA HA VISTO ----------
+       Para no enseñarle un número de avisos de algo que ya ha leído, y que
+       valga igual en el móvil y en el ordenador. Es su documento: solo lo lee
+       y lo escribe ella. No hay datos de nadie más: solo identificadores de
+       sus propias solicitudes o invitaciones y una marca de por dónde iba. */
+    match /vistos/{uid} {
+      allow read: if esPropietario(uid);
+      allow write: if esPropietario(uid)
+                   && request.resource.data.keys().hasOnly(['sols','invs','actualizado']);
+    }
+
     // ---------- SOLICITUDES ----------
     match /candidaturas/{sid} {
       allow read: if cuentaReal()

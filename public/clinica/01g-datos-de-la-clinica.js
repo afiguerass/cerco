@@ -845,7 +845,7 @@ function renderMiCuenta(){
    Un fallo en una parte no impide pintar las demás, igual que antes. */
 function renderPortalReal(){
   try{ _pintarCandidatosBase(); }catch(x){}
-  ['CERCO_candidatosReales', 'CERCO_candidatosTasaRespuesta', 'CERCO_candidatosEtiquetas', 'CERCO_candidatosTalento', 'CERCO_candidatosPorProfesion', 'CERCO_candidatosEntrada']
+  ['CERCO_candidatosReales', 'CERCO_candidatosTasaRespuesta', 'CERCO_candidatosEtiquetas', 'CERCO_candidatosTalento', 'CERCO_candidatosPorProfesion', 'CERCO_candidatosEntrada', 'CERCO_candidatosAvisos']
     .forEach(function(parte){ try{ if(window[parte]) window[parte](); }catch(x){} });
 }
 function _pintarCandidatosBase(){

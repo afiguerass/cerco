@@ -284,6 +284,31 @@ describe('«Buscar talento»: el vídeo sí, el CV no', () => {
   });
 });
 
+describe('Lo que cada persona ya ha visto', () => {
+  test('cada uno lee y escribe solo lo suyo', async () => {
+    await assertSucceeds(setDoc(doc(cuenta(PRO), `vistos/${PRO}`), { sols: { x: '2|vista' }, actualizado: 'hoy' }));
+    await assertSucceeds(getDoc(doc(cuenta(PRO), `vistos/${PRO}`)));
+    await assertFails(getDoc(doc(cuenta(OTRO_PRO), `vistos/${PRO}`)));
+    await assertFails(getDoc(doc(cuenta(CLINICA), `vistos/${PRO}`)));
+    await assertFails(setDoc(doc(cuenta(CLINICA), `vistos/${PRO}`), { sols: {} }));
+  });
+
+  test('la clínica también tiene el suyo', async () => {
+    await assertSucceeds(setDoc(doc(cuenta(CLINICA), `vistos/${CLINICA}`), { sols: { y: '0|enviada' }, invs: { z: 'aceptada' } }));
+    await assertFails(getDoc(doc(cuenta(OTRA_CLINICA), `vistos/${CLINICA}`)));
+  });
+
+  test('ahí no caben otras cosas', async () => {
+    await assertFails(setDoc(doc(cuenta(PRO), `vistos/${PRO}`), { sols: {}, telefono: '600000000' }));
+    await assertFails(setDoc(doc(cuenta(PRO), `vistos/${PRO}`), { cualquiera: 1 }));
+  });
+
+  test('sin sesión, nada', async () => {
+    await assertFails(getDoc(doc(sinSesion(), `vistos/${PRO}`)));
+    await assertFails(getDoc(doc(anonimo(), `vistos/${PRO}`)));
+  });
+});
+
 describe('Solicitudes: crear', () => {
   test('el profesional crea su solicitud como «enviada»', async () => {
     await assertSucceeds(setDoc(doc(cuenta(OTRO_PRO), `candidaturas/${OFERTA}_${OTRO_PRO}`),

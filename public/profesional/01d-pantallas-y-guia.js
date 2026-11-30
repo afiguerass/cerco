@@ -425,6 +425,8 @@ function pintarSolicitudes(){
       + '</div>'
       + '<div class="sol-r">'+pillEstado(s.estado, s)+svg('right','#C1C7D0',16)+'</div></div>';
   }).join('');
+  // las etiquetas «Nuevo» se ponen después de dibujar la lista (11-avisos.js)
+  try{ if(window.CERCO_marcarTarjetasPro) CERCO_marcarTarjetasPro(); }catch(e){}
 }
 
 function buscarSol(id){ for(var i=0;i<S.sols.length;i++) if(S.sols[i].id === id) return S.sols[i]; return null; }
@@ -498,7 +500,9 @@ function _pintarSolicitudBase(){
   var enCurso = e === 'enviada' || e === 'vista';
   var hh = (Date.now() - new Date(s.fecha)) / 3600000;
   var of = buscarOferta(s.ofertaId);
-  marcarVistosC(s); setTimeout(refrescarBadge, 0);
+  marcarVistosC(s);
+  try{ if(window.CERCO_vistoSol) CERCO_vistoSol(s.id); }catch(e){}
+  setTimeout(refrescarBadge, 0);
   box.innerHTML = back
     + '<div class="eyebrow" style="'+(V?'color:#66328A;':'')+'">'+(V?'CONOCER LA CLÍNICA':'SOLICITUD')+'</div>'
     + '<h1 class="t">'+esc(s.ofertaTitulo)+'</h1>'

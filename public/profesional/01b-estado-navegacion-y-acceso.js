@@ -108,7 +108,7 @@ function _irBase(v, arg, noHist){
   var nav = { oferta:'ofertas', solicitud:'solicitudes' }[v] || v;
   document.querySelectorAll('.nav-item[data-v], .tab[data-v]').forEach(function(b){ b.classList.toggle('active', b.dataset.v === nav); });
   document.body.classList.toggle('sin-nav', VISTAS_APP.indexOf(v) === -1);
-  if(v === 'inicio'){ pintarInicio(); guiaSiToca(); }
+  if(v === 'inicio'){ pintarInicio(); guiaSiToca(); try{ if(window.CERCO_vistoInicio) CERCO_vistoInicio(); }catch(e){} }
   if(v !== 'inicio' && !window._guiaNavega) guiaCerrar(true);
   if(v === 'ofertas') pintarOfertas();
   document.body.classList.toggle('en-dx', v === 'descubrir');

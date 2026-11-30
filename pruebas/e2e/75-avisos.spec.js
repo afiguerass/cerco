@@ -85,3 +85,74 @@ test('Clínica: número en Candidatos con la solicitud nueva, y se va al abrirla
   expect(c.erroresPagina).toEqual([]);
   await vp.context.close(); await vc.context.close(); await vo.context.close();
 });
+
+test('Profesional: número en Mis solicitudes y en Inicio, y se va al mirar', async ({ browser }, testInfo) => {
+  test.skip(testInfo.project.name !== 'ordenador', 'basta con un tamaño de pantalla');
+  test.setTimeout(180_000);
+  await vaciarEmulador();
+
+  const vc = await nuevaVentana(browser, testInfo), vp = await nuevaVentana(browser, testInfo);
+  const c = vc.page, p = vp.page;
+
+  await A.registrarClinica(c, 'avisos2-clinica@prueba.es');
+  await A.configurarClinica(c, {}, { ...A.CLINICA, clinica: 'Clínica Avisa' });
+  await A.publicarOferta(c, OFERTA);
+
+  await A.registrarProfesional(p, 'avisos2-pro@prueba.es');
+  await A.altaProfesional(p);
+  await p.check('#t-consent');
+  await p.getByRole('button', { name: 'Empezar el test' }).click();
+  await A.contestarTestProfesional(p, { pesos: { D: 1, I: 3, S: 2, C: 4 } });
+  await p.click('#tr-btn');
+  await A.elegirComoTeVen(p, 'visible');
+  await p.locator('#gu-next').waitFor();
+  await p.evaluate(() => guiaCerrar());
+  await p.evaluate(() => ir('ofertas'));
+  await p.locator('.of-t', { hasText: /^Higienista dental$/ }).locator('visible=true').first().click();
+  await p.getByRole('button', { name: 'Solicitar esta oferta' }).click();
+  await p.waitForTimeout(2100);
+  await p.click('#m-btn');
+  await expect(p.getByText('Solicitud enviada').locator('visible=true').first()).toBeVisible();
+  await p.waitForTimeout(3500);
+
+  // Recién enviada, y mirándola él: ningún aviso
+  await p.evaluate(() => ir('solicitud', S.sols[0].id));
+  await p.evaluate(() => ir('ofertas'));
+  const cuenta = () => p.evaluate(() => {
+    const e = document.getElementById('nav-cnt');
+    return e && e.style.display !== 'none' ? e.textContent : '';
+  });
+  await expect.poll(cuenta, { timeout: 20_000 }).toBe('');
+
+  // 1. La clínica propone entrevista: le sale el número sin recargar
+  await c.evaluate(() => showScreen('portal'));
+  await expect.poll(() => c.evaluate(() => CERCO_candidaturas().length), { timeout: 30_000 }).toBe(1);
+  await c.evaluate(() => abrirFichaCandidato(CERCO_candidaturas()[0].id));
+  await c.waitForTimeout(1500);
+  await c.getByRole('button', { name: 'Invitar a entrevista' }).locator('visible=true').first().click();
+  await c.locator('[onclick^="_citaSet(\'dia\'"]').filter({ hasText: '12 nov' }).click();
+  await c.locator('[onclick="_citaSet(\'hora\',\'10:30\')"]').click();
+  await c.locator('[onclick="_citaSet(\'modo\',\'clinica\')"]').click();
+  await c.click('#cita-ok');
+  await expect.poll(cuenta, { timeout: 30_000 }).not.toBe('');
+
+  // 2. Y la solicitud lleva su etiqueta «Nuevo» en la lista
+  await p.evaluate(() => ir('solicitudes'));
+  await expect(p.locator('.cerco-nuevo').locator('visible=true').first()).toBeVisible({ timeout: 20_000 });
+
+  // 3. Al abrirla, el número se va
+  await p.evaluate(() => ir('solicitud', S.sols[0].id));
+  await expect.poll(cuenta, { timeout: 20_000 }).toBe('');
+
+  // 4. Confirma la entrevista: en Inicio sale con su día y su hora
+  await p.getByRole('button', { name: 'Confirmo que voy' }).click();
+  await expect.poll(() => p.evaluate(() => (S.sols[0].cita || {}).estado), { timeout: 20_000 }).toBe('confirmada');
+  await p.evaluate(() => ir('inicio'));
+  await expect(p.locator('#in2')).toContainText('confirmada', { timeout: 20_000 });
+  await expect(p.locator('#in2')).toContainText('12 de noviembre');
+  await capturar(p, 'pro-51-inicio-entrevista-confirmada');
+
+  expect(p.erroresPagina).toEqual([]);
+  expect(c.erroresPagina).toEqual([]);
+  await vp.context.close(); await vc.context.close();
+});

@@ -118,6 +118,8 @@ function bloqueRespuesta(){
     var cl = esc(s.clinicaNombre || 'La clínica');
     if(s.cita && s.cita.estado === 'propuesta')
       f.push({o:0, h:filaIn('cal','#1A56DB','#EEF2FF', 'Confirma tu '+(esVisita(s)?'visita':'entrevista')+' en '+cl, esc(fechaCitaC(s.cita.fecha))+' · '+esc(MODO_C[s.cita.modo]||''), 'Confirmar', "ir('solicitud','"+esc(s.id)+"')")});
+    else if(s.cita && s.cita.estado === 'confirmada')
+      f.push({o:0, h:filaIn('cal','#0E9F6E','#E8F8F1', (esVisita(s)?'Visita':'Entrevista')+' confirmada en '+cl, esc(fechaCitaC(s.cita.fecha))+' · '+esc(MODO_C[s.cita.modo]||''), 'Ver', "ir('solicitud','"+esc(s.id)+"')")});
     else if(!s.cita)
       f.push({o:1, h:filaIn(esVisita(s)?'pin':'video','#0E9F6E','#E8F8F1', cl+' quiere conocerte', esc(s.ofertaTitulo||'')+' · te propondrá día y hora', 'Ver', "ir('solicitud','"+esc(s.id)+"')")});
   });
@@ -183,6 +185,7 @@ function inPendientes(){
     if(s.estado === 'contratada' && !s.ganVista) it.push({o:0, e:'¡ENHORABUENA!', ic:'sparkles', t:cl+' te ha elegido', s:ti, b:'Ver su mensaje', a:go});
     else if(s.estado === 'contratada' && s.contrato && !contratoRecibido(s)) it.push({o:0, e:'TU INCORPORACIÓN', ic:'file', t:cl+' te ha enviado el contrato', s:ti, b:'Verlo', a:go});
     if(s.estado === 'entrevista' && s.cita && s.cita.estado === 'propuesta') it.push({o:1, ic:'cal', t:'Confirma tu '+(esVisita(s)?'visita':'entrevista'), s:cl+' · '+esc(fechaCitaC(s.cita.fecha)), b:'Confirmar', a:go});
+    else if(s.estado === 'entrevista' && s.cita && s.cita.estado === 'confirmada') it.push({o:1, ic:'cal', t:(esVisita(s)?'Visita':'Entrevista')+' confirmada', s:cl+' · '+esc(fechaCitaC(s.cita.fecha)), b:'Ver', a:go});
     else if(s.estado === 'entrevista' && !s.cita) it.push({o:2, ic:esVisita(s)?'pin':'video', t:cl+' quiere conocerte', s:ti, b:'Ver', a:go});
     var n = sinLeerC(s); if(n) it.push({o:3, ic:'msg', t:cl+' te ha escrito', s:n+' mensaje'+(n>1?'s':'')+' sin leer', b:'Leer', a:go});
   });

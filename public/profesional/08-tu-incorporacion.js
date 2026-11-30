@@ -98,8 +98,16 @@ function bloqueIncorporacion(s){
   window.CERCO_solicitudIncorporacion = function(){
     try{
       var s = buscarSol(S.actualSol), box = $('sd'); if(!s || !box || s.estado !== 'contratada') return;
-      var g = box.querySelector('.gana-card'), html = bloqueIncorporacion(s);
-      if(html){ if(g) g.insertAdjacentHTML('afterend', html); else box.insertAdjacentHTML('beforeend', html); pintarIconos(box); }
+      // Antes se metía arriba del todo, justo después del «¡Enhorabuena!».
+      // Es lo último que ha pasado, así que va al final del recorrido.
+      var html = bloqueIncorporacion(s);
+      if(html){
+        var rec = document.getElementById('sd-recorrido');
+        var f = (typeof fechaDe === 'function' ? fechaDe(s, 'contratada') : '') || s.fecha || '';
+        if(rec) rec.insertAdjacentHTML('beforeend', '<div class="sd-paso" data-f="' + f + '">' + html + '</div>');
+        else box.insertAdjacentHTML('beforeend', html);
+        pintarIconos(box);
+      }
       // ya lo has visto: el «¡Enhorabuena!» deja de ocupar Inicio
       if(!s.ganVista && S.vista === 'solicitud' && document.visibilityState !== 'hidden') Nube.cambiar(s, {ganVista: new Date().toISOString()}).catch(function(){});
     }catch(e){}

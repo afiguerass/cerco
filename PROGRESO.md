@@ -567,6 +567,60 @@ han marcado en este sistema. Se arregla abriéndolas una vez.
 **Pendiente menor:** el documento de lo visto crece con cada solicitud. Para un piloto no
 es nada, pero si algún día hay miles habría que ir limpiando las viejas.
 
+## Bloque B · Mejoras (31 de diciembre) — EN MARCHA
+
+Diez puntos. Hechas las dos primeras tandas (8 de 10). No hace falta tocar las reglas
+de Firebase en ninguno de los ocho.
+
+**Tanda 1 — hecha**
+- **11. Guardar una oferta se nota.** El botón grande se pone azul macizo con letra
+  blanca y dice «Guardada». Antes solo cambiaba el color de la letra.
+  Prueba: `79-guardar-oferta`.
+- **13. Tipos de contrato al día.** La reforma de 2022 separó el viejo «Formativo /
+  en prácticas» en dos. Lista nueva: Indefinido · Fijo discontinuo · Temporal por
+  circunstancias de la producción · Temporal por sustitución · Formativo en
+  alternancia · Formativo para la práctica profesional · Colaboración como autónomo
+  (no es contrato laboral). Las ofertas guardadas con un contrato que ya no está en
+  la lista no lo pierden: se les añade.
+- **14. Convenios.** Se dice claro que se puede escribir cualquiera. La lista de
+  sugerencias sigue igual, pendiente de que Asish la revise con su socio.
+- **15. Titulaciones.** Desplegable con doce del sector y sitio para escribir otra.
+  «Prótesis Dentales» ya cuenta como protésico/a al buscar ofertas.
+  Prueba (13, 14 y 15): `80-listas`.
+- **12. Perfil de la clínica.** Mapa de OpenStreetMap (gratis, sin cuenta ni tarjeta)
+  con el municipio de la oferta, no el número de la calle. «Quiero conocer la clínica»
+  pasa de botón grande a enlace de texto debajo: el botón que manda es «Solicitar».
+  Prueba: `81-mapa-y-visita`. En las pruebas el mapa se sustituye por un recuadro liso
+  para que las capturas no dependan de internet.
+- **16. Portada del vídeo automática.** Antes solo había portada si pasabas por el
+  editor; quien subía el vídeo y ya está salía con un recuadro negro. Ahora se coge
+  un fotograma un segundo después del principio. Se puede cambiar después, como antes.
+  Prueba: `82-portada-automatica`.
+
+**Tanda 2 — hecha**
+- **9. Entrevistas con libertad.** Respuesta a su pregunta: no, antes no era así; el
+  selector solo ofreció nunca los 10 próximos días laborables. Ahora esos días saltan
+  también los nueve festivos de toda España y el Viernes Santo (se calcula solo cada
+  año). Los de cada comunidad y los de cada pueblo no se pueden saber sin pagar un
+  servicio: por eso se añade un calendario para cualquier día y una casilla para
+  cualquier hora. Si el día cae en fin de semana o festivo, avisa pero deja enviarlo.
+  Prueba: `83-entrevista-dia-libre`.
+- **10. Agenda del profesional.** Pantalla nueva igual que la de la clínica: las
+  entrevistas que vienen primero y las pasadas debajo, con día, hora, clínica, oferta,
+  cómo es, en qué punto está y el botón de calendario del móvil. El número del aviso
+  de la entrevista se va de Inicio a la Agenda, que es donde está en el lado de la
+  clínica: con esto se completa el punto 6 del Bloque A. En el móvil la barra pasa a
+  seis pestañas. Prueba: `84-agenda-profesional`.
+
+**Tanda 3 — pendiente**
+- **8. Mensajes.** Sección en los dos lados, lista de conversaciones ordenada y
+  número de no leídos. Sin tocar Llamar / WhatsApp / Correo.
+- **17. Al contratar, fuera del mercado.** Ya existen «retirar las otras solicitudes»
+  y la pregunta a los 90 días, y se aprovechan. Falta: dejar de salir en «Buscar
+  talento», no recibir invitaciones mientras trabaja, el aviso «Ahora trabajas en
+  [clínica]», el botón «Vuelvo a buscar trabajo» y que la clínica pueda marcar que
+  esa persona ya no trabaja allí.
+
 ## Bloque A · Errores (31 de diciembre)
 Pedido por Asish en tres bloques (A errores, B mejoras, C ayudas para el profesional).
 Este es el A, con sus siete puntos.

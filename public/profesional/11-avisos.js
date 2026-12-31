@@ -4,7 +4,8 @@
    la clínica ha contestado:
      - Mis solicitudes: te han visto, les interesas, te proponen
        entrevista, te descartan, mensaje nuevo, contrato.
-     - Inicio: invitación nueva de una clínica y entrevista confirmada.
+     - Inicio: invitación nueva de una clínica y movimientos de tu entrevista
+       (te la proponen, te la confirman o te cambian el día).
    Lo ya visto se guarda en la nube (comun/avisos.js), así que vale
    igual en el móvil y en el ordenador.
    Sustituye a lo que antes se guardaba solo en este navegador.
@@ -46,16 +47,21 @@
     if(i.estado !== 'pendiente') return 0;                 // ya la contestaste
     return CERCO_Avisos.visto('invs', i.id) === 'pendiente' ? 0 : 1;
   }
-  // Entrevista ya confirmada que todavía no has mirado desde el Inicio
-  function citaConfirmada(s){
-    if(!(s.estado === 'entrevista' && s.cita && s.cita.estado === 'confirmada')) return 0;
+  /* Entrevista que la clínica ha movido y que todavía no has mirado en el
+     Inicio, que es donde tienes tu agenda: te la propone, te la confirma o te
+     cambia el día. Se mira por la versión de la cita (v), que solo cambia
+     cuando la manda la clínica: confirmarla tú no cuenta como aviso tuyo.
+     Si la solicitud se cierra, la entrevista deja de estar en pie. */
+  function novedadCita(s){
+    if(!(s.cita && s.cita.fecha)) return 0;
+    if(['retirada','descartada','caducada'].indexOf(s.estado) > -1) return 0;
     return CERCO_Avisos.visto('sols', 'ag_' + s.id) === String(s.cita.v) ? 0 : 1;
   }
 
   function cuentas(){
     if(!uid() || !CERCO_Avisos.hayDatos()) return { solicitudes:0, inicio:0 };
     var n = 0, ini = 0;
-    sols().forEach(function(s){ n += novedadesSol(s); ini += citaConfirmada(s); });
+    sols().forEach(function(s){ n += novedadesSol(s); ini += novedadCita(s); });
     invs().forEach(function(i){ ini += novedadInv(i); });
     return { solicitudes:n, inicio:ini };
   }
@@ -105,10 +111,10 @@
     CERCO_Avisos.marcar(db(), uid(), 'sols', s.id, marca(s));
     if(s.cita) CERCO_Avisos.marcar(db(), uid(), 'sols', 'ag_' + s.id, String(s.cita.v));
   };
-  // Al entrar en Inicio se ven las invitaciones y las entrevistas confirmadas
+  // Al entrar en Inicio se ven las invitaciones y las entrevistas
   window.CERCO_vistoInicio = function(){
     invs().forEach(function(i){ if(i.estado === 'pendiente') CERCO_Avisos.marcar(db(), uid(), 'invs', i.id, 'pendiente'); });
-    sols().forEach(function(s){ if(s.cita && s.cita.estado === 'confirmada') CERCO_Avisos.marcar(db(), uid(), 'sols', 'ag_' + s.id, String(s.cita.v)); });
+    sols().forEach(function(s){ if(s.cita && s.cita.fecha) CERCO_Avisos.marcar(db(), uid(), 'sols', 'ag_' + s.id, String(s.cita.v)); });
   };
   window.CERCO_avisosProArrancar = function(){
     if(!db() || !uid()) return;

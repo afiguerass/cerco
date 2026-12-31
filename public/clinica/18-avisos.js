@@ -30,6 +30,9 @@
   // que pida otro día o que se quede sin ella.
   function firmaCita(c){
     if(!c.cita) return 'sin';
+    // si la persona retira la solicitud, o se cierra sola por plazo, la
+    // entrevista desaparece de la Agenda: eso también hay que avisarlo
+    if(c.estado === 'retirada' || c.estado === 'caducada') return 'fuera';
     return ['confirmada','cambio'].indexOf(c.cita.estado) > -1 ? (c.cita.v + '-' + c.cita.estado) : 'propuesta';
   }
 

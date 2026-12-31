@@ -145,13 +145,22 @@ test('Profesional: número en Mis solicitudes y en Inicio, y se va al mirar', as
   await c.click('#cita-ok');
   await expect.poll(cuenta, { timeout: 30_000 }).not.toBe('');
 
+  // 2b. Y también en Inicio, que es donde el profesional tiene su agenda:
+  //     cuenta desde que se la proponen, no solo cuando ya está confirmada
+  const agenda = () => p.evaluate(() => {
+    const e = document.querySelector('.nav-item[data-v="inicio"] .cerco-cnt');
+    return e ? e.textContent : '';
+  });
+  await expect.poll(agenda, { timeout: 30_000 }).toBe('1');
+
   // 3. Y la solicitud lleva su etiqueta «Nuevo» en la lista
   await p.evaluate(() => ir('solicitudes'));
   await expect(p.locator('.cerco-nuevo').locator('visible=true').first()).toBeVisible({ timeout: 20_000 });
 
-  // 4. Al abrirla, el número se va
+  // 4. Al abrirla, los dos números se van
   await p.evaluate(() => ir('solicitud', S.sols[0].id));
   await expect.poll(cuenta, { timeout: 20_000 }).toBe('');
+  await expect.poll(agenda, { timeout: 20_000 }).toBe('');
 
   // 5. Confirma la entrevista: en Inicio sale con su día y su hora
   await p.getByRole('button', { name: 'Confirmo que voy' }).click();

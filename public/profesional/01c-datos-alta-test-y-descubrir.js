@@ -503,7 +503,7 @@ function dxItem(o, i, n){
     + '</div>'
     + '<div class="dx-acts">'
     +   acc
-    +   '<button class="dx-a'+(guard ? ' on' : '')+'" onclick="dxGuardar(\''+esc(o.id)+'\', this)" aria-pressed="'+guard+'" aria-label="'+(guard ? 'Quitar de guardadas' : 'Guardar oferta')+'">'+svg('bookmark', guard ? '#F0A800' : '#fff', 24)+'<span>'+(guard ? 'Guardada' : 'Guardar')+'</span></button>'
+    +   '<button class="dx-a'+(guard ? ' on' : '')+'" onclick="dxGuardar(\''+esc(o.id)+'\', this)" aria-pressed="'+guard+'" aria-label="'+(guard ? 'Quitar de guardadas' : 'Guardar oferta')+'">'+svg('bookmark', '#fff', 24)+'<span>'+(guard ? 'Guardada' : 'Guardar')+'</span></button>'
     +   (tieneVideo ? '<button class="dx-a dx-son" onclick="dxSonido()" aria-pressed="'+DX.sonido+'" aria-label="'+(DX.sonido ? 'Quitar el sonido' : 'Poner el sonido')+'">'+svg(DX.sonido ? 'volume' : 'mute', '#fff', 24)+'<span>'+(DX.sonido ? 'Sonido' : 'Silencio')+'</span></button>' : '')
     +   '<button class="dx-a" onclick="dxSaltar(\''+esc(o.id)+'\')" aria-label="No me interesa, ver la siguiente">'+svg('x','#fff',24)+'<span>No me interesa</span></button>'
     + '</div>'
@@ -543,7 +543,7 @@ function dxSaltar(id){ DX.saltadas[id] = 1; var i = DX.i; var it = document.quer
 function dxGuardar(id, b){
   alternarGuardada(id);
   var on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-  b.innerHTML = svg('bookmark', on ? '#F0A800' : '#fff', 24) + '<span>'+(on ? 'Guardada' : 'Guardar')+'</span>';
+  b.innerHTML = svg('bookmark', '#fff', 24) + '<span>'+(on ? 'Guardada' : 'Guardar')+'</span>';
 }
 function dxSonido(){
   DX.sonido = !DX.sonido;

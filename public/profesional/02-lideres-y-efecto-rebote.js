@@ -377,7 +377,10 @@ function verGuardadas(){
 function botonGuardar(o, grande){
   if(o.ejemplo) return '';
   var on = estaGuardada(o.id);
-  return '<button class="guardar'+(on ? ' on' : '')+(grande ? ' g' : '')+'" aria-pressed="'+on+'" aria-label="'+(on ? 'Quitar de guardadas' : 'Guardar oferta')+'" onclick="alternarGuardada(\''+esc(o.id)+'\', event)">'+svg('bookmark', on ? '#1A56DB' : '#9CA3AF', grande ? 16 : 17)+(grande ? (on ? 'Guardada' : 'Guardar') : '')+'</button>';
+  // Guardada: el botón grande se pone azul macizo. Antes solo cambiaba el color
+  // de la letra y la gente no veía que se hubiera guardado nada.
+  var col = on ? (grande ? '#fff' : '#1A56DB') : '#9CA3AF';
+  return '<button class="guardar'+(on ? ' on' : '')+(grande ? ' g' : '')+'" aria-pressed="'+on+'" aria-label="'+(on ? 'Quitar de guardadas' : 'Guardar oferta')+'" onclick="alternarGuardada(\''+esc(o.id)+'\', event)">'+svg('bookmark', col, grande ? 16 : 17)+(grande ? (on ? 'Guardada' : 'Guardar') : '')+'</button>';
 }
 function ofertaParaMi(o){
   var p = S.perfil || {};

@@ -516,6 +516,10 @@ body.sin-nav .sei-fab{display:none;}
 .guardar:hover{background:#F3F4F6;}
 .guardar.g{border:1px solid var(--line-2);padding:7px 12px;background:#fff;}
 .guardar.on{color:var(--blue);}
+/* Guardada: azul macizo, para que se vea de lejos que ya la tienes */
+.guardar.g.on{background:var(--blue);border-color:var(--blue);color:#fff;}
+.guardar.g.on:hover{background:#1646B4;}
+.dx-a.on .ico{background:var(--blue);}
 .guia-sal{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted);line-height:1.5;margin:-4px 0 14px;}
 .guia-sal .ico{flex-shrink:0;margin-top:2px;}
 .dest-box{display:flex;gap:10px;align-items:flex-start;background:#FFF8EC;border:1px solid #FDE9C8;border-radius:12px;padding:11px 13px;margin:0 0 14px;font-size:13.5px;color:#5C3D00;cursor:pointer;line-height:1.45;}

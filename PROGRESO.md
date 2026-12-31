@@ -567,6 +567,52 @@ han marcado en este sistema. Se arregla abriéndolas una vez.
 **Pendiente menor:** el documento de lo visto crece con cada solicitud. Para un piloto no
 es nada, pero si algún día hay miles habría que ir limpiando las viejas.
 
+## Bloque A · Errores (31 de diciembre)
+Pedido por Asish en tres bloques (A errores, B mejoras, C ayudas para el profesional).
+Este es el A, con sus siete puntos.
+
+1. **Al profesional no le llegaban los avisos.** El número de «Mis solicitudes» se pintaba
+   bien, pero el repintado de la pantalla lo borraba justo después y ponía la cuenta
+   antigua, que solo sabía contar mensajes y entrevistas propuestas (ni «Me interesa» ni
+   los cambios de estado) y que además se guardaba solo en ese navegador. Ahora el número
+   lo lleva siempre `profesional/11-avisos.js`, que lo guarda en la nube, y se pinta al
+   final del repintado. El «2 mensajes nuevos» de cada tarjeta también lee lo visto de la
+   nube, en los dos lados.
+2. **El aviso de «Candidatos» no llevaba a lo que había pasado.** Al entrar desde el menú
+   se quedaba el filtro de la última oferta abierta: salía el número rojo y debajo «Esta
+   oferta aún no tiene solicitudes». Ahora, entrando por el menú, se quita el filtro y se
+   ven todas; si hay algo sin leer, Candidatos se abre en una pestaña nueva, **Novedades**,
+   con las solicitudes que tienen algo nuevo sea de la oferta que sea, marcadas «Nuevo».
+   La pestaña desaparece sola cuando no queda nada. Entrando desde una oferta concreta, el
+   filtro se respeta como antes.
+3. **Después de contratar.** «Contratada» salía dos veces en la tarjeta (en la etiqueta de
+   estado y otra vez aparte): ahora sale una. El aviso se va al abrir la ficha, que con el
+   punto 2 arreglado ya se puede abrir.
+4. **«Me interesa» no se entendía.** Ahora el aviso dice «Guardado en Me interesan» y en
+   qué pestaña está la persona, con un botón para ir allí; en la ficha, el recuadro verde
+   dice lo mismo, y antes de marcarlo también se avisa de dónde se va a guardar.
+5. **La sala de vídeo daba error 502.** CERCO creaba la sala en meet.jit.si, que falla a
+   menudo y dejaba al profesional fuera. CERCO ya no crea ninguna sala: al proponer la
+   entrevista, la clínica **pega el enlace de su Google Meet, su Zoom o su Teams**, con
+   botones para crear la reunión allí. Sin enlace no se envía, y se explica por qué; el
+   enlace se recuerda para la próxima vez. El profesional ve «Entrar en la videollamada»
+   con el nombre del servicio, que se abre en el navegador sin instalar nada ni crear
+   cuentas; y si la clínica aún no lo ha puesto, se le dice en vez de darle un botón roto.
+6. **Avisos de la agenda en los dos lados.** En el profesional, el número de Inicio (donde
+   tiene su agenda) solo contaba la entrevista ya confirmada: ahora cuenta desde que se la
+   proponen y también si le cambian el día. En la clínica, la Agenda avisa además cuando
+   la persona retira la solicitud o se cierra sola por plazo. **La Agenda propia del
+   profesional es el punto 10 del Bloque B**; en cuanto exista, el aviso ya está listo.
+7. **«Continuar» no llevaba al hueco.** En el perfil del profesional, al pulsar «Continuar»
+   con algo sin rellenar, la pantalla baja ahora sola hasta el primer campo que falta, lo
+   rodea en rojo y pone el aviso justo debajo. La marca desaparece al rellenarlo.
+
+**Reglas de Firebase: no hacía falta tocar nada.**
+
+Pruebas nuevas: `76-candidatos-novedades`, `77-videollamada`, `78-ir-al-hueco`, más
+comprobaciones añadidas a `75-avisos` («Me interesa» y el número de Inicio) y a
+`10-recorrido` (la pestaña «Novedades»).
+
 ## Pendiente para más adelante
 - **Reglas de seguridad: puntos mejorables** (previsto en la Fase 3):
   - Cualquier cuenta puede crearse un documento en `clinicas/{su uid}` y así leer `talento`, que de todas formas es anónimo.

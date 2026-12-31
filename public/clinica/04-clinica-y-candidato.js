@@ -58,11 +58,38 @@
 
   /* ---------- programar entrevista o visita ---------- */
   var P = {};
+  /* Los días que se sugieren de un toque. Se saltan sábados, domingos y los
+     festivos de toda España: antes proponía el 1 de enero. Los festivos de
+     cada comunidad y los de cada pueblo no se pueden saber sin pagar un
+     servicio, y por eso además se puede elegir cualquier día a mano. */
+  var FESTIVOS_FIJOS = ['01-01','01-06','05-01','08-15','10-12','11-01','12-06','12-08','12-25'];
+  function domingoDePascua(a){
+    var x = a % 19, b = Math.floor(a / 100), c = a % 100;
+    var d = Math.floor(b / 4), e2 = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    var h = (19 * x + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    var l = (32 + 2 * e2 + 2 * i - h - k) % 7, m = Math.floor((x + 11 * h + 22 * l) / 451);
+    var n = h + l - 7 * m + 114;
+    return new Date(a, Math.floor(n / 31) - 1, (n % 31) + 1);
+  }
+  function esFestivoNacional(d){
+    var mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+    if(FESTIVOS_FIJOS.indexOf(mm + '-' + dd) > -1) return true;
+    var p = domingoDePascua(d.getFullYear());
+    var vs = new Date(p.getFullYear(), p.getMonth(), p.getDate() - 2);   // Viernes Santo
+    return vs.getMonth() === d.getMonth() && vs.getDate() === d.getDate();
+  }
+  function noLaborable(d){ return d.getDay() === 0 || d.getDay() === 6 || esFestivoNacional(d); }
   function laborables(n){
-    var out = [], d = new Date(); d.setHours(0,0,0,0);
-    while(out.length < n){ d = new Date(d.getTime() + 86400000); if(d.getDay() !== 0 && d.getDay() !== 6) out.push(new Date(d)); }
+    var out = [], d = new Date(), tope = 0; d.setHours(0, 0, 0, 0);
+    while(out.length < n && tope++ < 200){
+      d.setDate(d.getDate() + 1);
+      if(!noLaborable(d)) out.push(new Date(d));
+    }
     return out;
   }
+  // «2027-01-15» ⇄ la fecha que guardamos
+  function aIso(s){ var p = String(s || '').split('-'); if(p.length !== 3) return null; var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? null : d; }
+  function aCampo(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   /* El enlace de la videollamada lo pone la clínica: su Google Meet, su Zoom o
      su Teams. CERCO no crea ninguna sala. Antes creaba una en un servicio
      gratuito (meet.jit.si) que daba error 502 y dejaba al profesional fuera.
@@ -97,6 +124,11 @@
     var c = buscar(P.id), box = document.getElementById('cand-acciones'); if(!c || !box) return;
     var v = esVisita(c), dias = laborables(10), horas = [];
     for(var h=9; h<=19; h++){ horas.push(String(h).padStart(2,'0')+':00'); if(h<19) horas.push(String(h).padStart(2,'0')+':30'); }
+    // El día elegido, sea de los sugeridos o del calendario
+    var dSel = P.dia ? new Date(P.dia) : null, diaLibre = dSel && !isNaN(dSel) ? aCampo(dSel) : '';
+    var avisoDia = dSel && !isNaN(dSel) && noLaborable(dSel)
+      ? 'Ojo: el ' + dSel.getDate() + ' de ' + MESES[dSel.getMonth()].toLowerCase() + ' ' + (dSel.getDay() === 0 || dSel.getDay() === 6 ? 'cae en fin de semana' : 'es festivo en toda España') + '. Puedes enviarlo igual si lo tenéis hablado.'
+      : '';
     var html = '<div style="border:1px solid #C9D6F5;border-radius:14px;padding:14px;background:#FBFCFF;">'
       + '<div style="font-size:14px;font-weight:800;color:#111827;margin-bottom:2px;">'+(v ? 'Proponer día para conocerla' : 'Programar la entrevista')+'</div>'
       + '<div style="font-size:12px;color:#6B7280;margin-bottom:12px;">'+e(primer(c.nombre))+' lo recibirá en CERCO y podrá confirmar o pedir otro día.</div>'
@@ -104,9 +136,20 @@
       + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-bottom:12px;">'
       + dias.map(function(d){ var k = d.toISOString(), on = P.dia === k; return '<button type="button" onclick="_citaSet(\'dia\',\''+k+'\')" style="'+estBtn(on)+'line-height:1.25;"><span style="display:block;font-size:10.5px;opacity:.75;text-transform:uppercase;">'+DIAS[d.getDay()].slice(0,3)+'</span>'+d.getDate()+' '+MESES[d.getMonth()].slice(0,3)+'</button>'; }).join('')
       + '</div>'
+      // Cualquier día del calendario, no solo los diez que se sugieren
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 12px;">'
+      + '<label for="cita-dia-libre" style="font-size:12.5px;color:#6B7280;">O cualquier otro día</label>'
+      + '<input type="date" id="cita-dia-libre" min="'+e(aCampo(new Date()))+'" value="'+e(diaLibre)+'" onchange="_citaDiaLibre(this.value)" style="border:1px solid #E5E7EB;border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit;">'
+      + '</div>'
+      + (avisoDia ? '<div style="font-size:12px;color:#8A5A00;background:#FFF8EC;border:1px solid #FDE9C8;border-radius:9px;padding:8px 10px;margin:-6px 0 12px;line-height:1.45;">'+e(avisoDia)+'</div>' : '')
       + '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;color:#6B7280;margin-bottom:6px;">HORA</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-bottom:12px;">'
       + horas.map(function(t){ return '<button type="button" onclick="_citaSet(\'hora\',\''+t+'\')" style="'+estBtn(P.hora===t)+'">'+t+'</button>'; }).join('')
+      + '</div>'
+      // Y cualquier hora, no solo las medias
+      + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-6px 0 12px;">'
+      + '<label for="cita-hora-libre" style="font-size:12.5px;color:#6B7280;">O cualquier otra hora</label>'
+      + '<input type="time" id="cita-hora-libre" value="'+e(P.hora || '')+'" onchange="_citaHoraLibre(this.value)" style="border:1px solid #E5E7EB;border-radius:9px;padding:8px 10px;font-size:13px;font-family:inherit;">'
       + '</div>'
       + '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;color:#6B7280;margin-bottom:6px;">CÓMO</div>'
       + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">'
@@ -131,6 +174,9 @@
     box.innerHTML = html;
   }
   window._citaSet = function(k, v){ var ag = window.CERCO_agendaCitas; if(ag) ag.alElegir(k, v); P[k] = v; pintarProgramador(); if(ag) ag.marcarOcupadas(); };
+  // Día de cualquier parte del calendario, y hora a mano
+  window._citaDiaLibre = function(s){ var d = aIso(s); if(!d) return; _citaSet('dia', d.toISOString()); };
+  window._citaHoraLibre = function(s){ if(!/^\d{2}:\d{2}$/.test(s || '')) return; _citaSet('hora', s); };
   window._citaCampo = function(k, v){ if(k === 'msg'){ P.msg = v; P.editado = true; } else { P[k] = v; if(!P.editado){ var t = document.getElementById('cita-msg'); var c = buscar(P.id); if(t && c && P.dia && P.hora) t.value = textoCita(c); } } };
   window.enviarCita = function(){
     var c = buscar(P.id); if(!c) return;

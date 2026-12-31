@@ -154,16 +154,26 @@ function abrirAlta(editar){
   altaPaso(1, true);
   ir('alta', null, true);
 }
+/* Falta algo: se dice qué falta, la pantalla baja sola hasta ese campo y lo
+   marca (comun/aviso-campo-vacio.js). Antes el aviso salía arriba del botón y
+   había que buscar a mano el hueco. */
+function falta(caja, id, texto){
+  error(caja, '');
+  var n = $(id);
+  if(window.CERCO_irAlQueFalta && n) CERCO_irAlQueFalta(n, texto);
+  else error(caja, texto);
+}
+
 function altaPaso(n, sinValidar){
   if(n === 2 && !sinValidar){
     error('al-err1','');
-    if(val('al-nom').length < 3) return error('al-err1', 'Escribe tu nombre y apellido.');
-    if(!val('al-prof')) return error('al-err1', 'Elige tu profesión.');
-    if(!val('al-exp')) return error('al-err1', 'Elige cuánta experiencia tienes.');
-    if(val('al-ciu').length < 2) return error('al-err1', 'Escribe el pueblo o la ciudad donde vives.');
-    if(!geoCiudad()) return error('al-err1', 'No encontramos «' + val('al-ciu') + '». Empieza a escribir y elígelo de la lista.');
+    if(val('al-nom').length < 3) return falta('al-err1', 'al-nom', 'Escribe tu nombre y apellido.');
+    if(!val('al-prof')) return falta('al-err1', 'al-prof', 'Elige tu profesión.');
+    if(!val('al-exp')) return falta('al-err1', 'al-exp', 'Elige cuánta experiencia tienes.');
+    if(val('al-ciu').length < 2) return falta('al-err1', 'al-ciu', 'Escribe el pueblo o la ciudad donde vives.');
+    if(!geoCiudad()) return falta('al-err1', 'al-ciu', 'No encontramos «' + val('al-ciu') + '». Empieza a escribir y elígelo de la lista.');
     var tel = val('al-tel').replace(/[^\d+]/g,'');
-    if(tel.replace(/\D/g,'').length < 9) return error('al-err1', 'Escribe un teléfono de al menos 9 cifras.');
+    if(tel.replace(/\D/g,'').length < 9) return falta('al-err1', 'al-tel', 'Escribe un teléfono de al menos 9 cifras.');
   }
   $('alta-1').style.display = n === 1 ? '' : 'none';
   $('alta-2').style.display = n === 2 ? '' : 'none';
@@ -275,13 +285,13 @@ function usarPresentacion(i){ var t = PIA.v[i]; $('al-res').value = t; $('al-res
 
 function altaGuardar(){
   error('al-err2','');
-  if(!chipsSel('al-jor').length) return error('al-err2', 'Elige qué jornada buscas.');
-  if(!chipsSel('al-disp').length) return error('al-err2', 'Dinos cuándo puedes empezar.');
+  if(!chipsSel('al-jor').length) return falta('al-err2', 'al-jor', 'Elige qué jornada buscas.');
+  if(!chipsSel('al-disp').length) return falta('al-err2', 'al-disp', 'Dinos cuándo puedes empezar.');
   var kmN = parseInt($('al-rad-n').value, 10);
-  if(!chipsSel('al-rad').length && !(kmN > 0)) return error('al-err2', 'Dinos hasta dónde te desplazas: elige una opción o escribe los km.');
-  if(!chipsSel('al-rad').length && kmN > 1000) return error('al-err2', 'Escribe una distancia de hasta 1.000 km, o elige «Me mudaría».');
+  if(!chipsSel('al-rad').length && !(kmN > 0)) return falta('al-err2', 'al-rad', 'Dinos hasta dónde te desplazas: elige una opción o escribe los km.');
+  if(!chipsSel('al-rad').length && kmN > 1000) return falta('al-err2', 'al-rad-n', 'Escribe una distancia de hasta 1.000 km, o elige «Me mudaría».');
   if(_exps.filter(function(t){ return (t.puesto||'').trim() || (t.centro||'').trim(); }).length === 0 && !$('al-sin-exp').checked)
-    return error('al-err2', val('al-exp').indexOf('Sin experiencia') === 0 ? 'Añade tus prácticas o marca que todavía no has trabajado en una clínica.' : 'Has dicho que tienes experiencia: añade al menos un sitio donde hayas trabajado.');
+    return falta('al-err2', 'al-exp-add', val('al-exp').indexOf('Sin experiencia') === 0 ? 'Añade tus prácticas o marca que todavía no has trabajado en una clínica.' : 'Has dicho que tienes experiencia: añade al menos un sitio donde hayas trabajado.');
   if(!unaVez('altaG')) return;
   var p = Object.assign({}, S.perfil || {});
   p.nombre = val('al-nom'); p.profesion = val('al-prof'); p.experiencia = val('al-exp');

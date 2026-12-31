@@ -338,6 +338,10 @@ function _cargarOfertaEnFormulario(id){
     v('co-salario', o.salario || '');
     v('co-descripcion', o.descripcion || '');
     v('co-requisitos', o.requisitos || '');
+    // Si la oferta se guardó con un tipo de contrato que ya no está en la lista
+    // (la cambiamos al revisar los contratos de 2022), no se lo borramos: se
+    // añade a la lista para que la clínica lo vea y decida si lo cambia.
+    conservarValor('co-contrato', o.contrato || '');
     v('co-contrato', o.contrato || ''); v('co-convenio', o.convenio || ''); v('co-prueba', o.prueba || '');
     try{ if(window.CERCO_ofCargar) CERCO_ofCargar(o); }catch(x){}
     var j = document.getElementById('co-jornada');
@@ -775,4 +779,15 @@ function applyUserName(nom){
     localStorage.setItem('cerco_empresa', JSON.stringify(data));
     if(window._subirClinica) _subirClinica();
   } catch(e){}
+}
+
+/* Un desplegable no puede perder lo que ya estaba guardado solo porque hayamos
+   cambiado la lista de opciones. Si el valor no está, se añade al final. */
+function conservarValor(id, val){
+  var e = document.getElementById(id);
+  if(!e || !val || e.tagName !== 'SELECT') return;
+  for(var i = 0; i < e.options.length; i++){ if(e.options[i].value === val) return; }
+  var op = document.createElement('option');
+  op.value = val; op.textContent = val;
+  e.appendChild(op);
 }

@@ -214,7 +214,20 @@
           <div class="field"><label for="al-ciu">Dónde vives</label><input class="inp" type="text" id="al-ciu" placeholder="Escribe tu pueblo o ciudad"><div class="hint" id="al-ciu-h">Elígelo de la lista: así calculamos a cuántos km te queda cada clínica.</div></div>
         </div>
         <div class="field"><label for="al-tel">Teléfono</label><input class="inp" type="tel" id="al-tel" placeholder="Ej: 612 345 678" autocomplete="tel"><div class="hint">Solo lo verán las clínicas a las que envíes tu solicitud, para poder llamarte.</div></div>
-        <div class="field" style="margin-bottom:0;"><label for="al-tit">Titulación <span class="opc">(opcional)</span></label><input class="inp" type="text" id="al-tit" placeholder="Ej: Técnico Superior en Higiene Bucodental"></div>
+        <div class="field" style="margin-bottom:0;"><label for="al-tit">Titulación <span class="opc">(opcional)</span></label><input class="inp" type="text" id="al-tit" list="al-titulaciones" placeholder="Elige la tuya o escríbela" autocomplete="off"><datalist id="al-titulaciones">
+          <option value="Técnico Superior en Higiene Bucodental">
+          <option value="Técnico en Cuidados Auxiliares de Enfermería">
+          <option value="Técnico Superior en Prótesis Dentales">
+          <option value="Grado en Odontología">
+          <option value="Licenciatura en Odontología">
+          <option value="Grado en Enfermería">
+          <option value="Técnico Superior en Documentación y Administración Sanitarias">
+          <option value="Máster en Ortodoncia">
+          <option value="Máster en Implantología">
+          <option value="Máster en Endodoncia">
+          <option value="Máster en Periodoncia">
+          <option value="Sin titulación del sector">
+        </datalist><div class="hint" style="margin-top:5px;">Si la tuya no sale, escríbela: se guarda igual.</div></div>
       </div>
       <div class="err" id="al-err1"></div>
       <div class="acts"><button class="btn btn-p" onclick="altaPaso(2)">Continuar</button></div>

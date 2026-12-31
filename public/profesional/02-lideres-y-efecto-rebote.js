@@ -249,7 +249,7 @@ var PROF_RE = {
 // bucodental ves también las ofertas de higienista, aunque tu profesión sea auxiliar)
 var PROF_TITULO = [
   [/higien/i, 'Higienista dental'], [/auxiliar|cuidados auxiliares|tcae/i, 'Auxiliar de clínica dental'],
-  [/prot[eé]sic/i, 'Protésico/a dental'], [/odontolog|estomatolog|dentista/i, 'Odontólogo/a'],
+  [/pr[oó]tesis|prot[eé]sic/i, 'Protésico/a dental'], [/odontolog|estomatolog|dentista/i, 'Odontólogo/a'],
   [/ortodon/i, 'Ortodoncista'], [/administra|recepci/i, 'Recepción y atención al paciente']
 ];
 function profesionesDe(p){

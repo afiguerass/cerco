@@ -60,6 +60,14 @@
     return { portal:portal, agenda:agenda, buscar:buscar };
   }
   window.CERCO_novedadesCand = novedadesDe;
+  /* Cuántos mensajes del profesional ya ha leído la clínica en esa solicitud.
+     null si todavía no ha llegado lo guardado en la nube. Lo usa
+     mensajesSinLeer (clinica/04-clinica-y-candidato.js). */
+  window.CERCO_msgsVistosCl = function(id){
+    if(enDemo() || !uid() || !CERCO_Avisos.hayDatos()) return null;
+    var g = CERCO_Avisos.visto('sols', id);
+    return g ? (parseInt(g.split('§')[0], 10) || 0) : 0;
+  };
 
   /* ---------- pintar los números ---------- */
   function globo(n){ return n > 99 ? '99+' : String(n); }

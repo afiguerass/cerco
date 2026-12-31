@@ -443,14 +443,18 @@ test('6. La profesional ve el estado, «Tu incorporación», confirma el contrat
   expect(pro.page.erroresPagina).toEqual([]);
 });
 
-test('6b. Candidatos: se abre en «Por contestar» y cada persona sale solo en su fase', async () => {
+test('6b. Candidatos: se abre en las novedades y cada persona sale solo en su fase', async () => {
   const c = clinica.page;
   await c.evaluate(() => { try { ofertaEnPortal = null; } catch (e) {} showScreen('inicio'); });
   await c.locator('.shell-nav-item[data-screen="portal"], .mtab[data-tab="portal"]').locator('visible=true').first().click();
   const tabs = c.locator('#etapa-tabs').locator('visible=true').first();
   await expect(tabs).toBeVisible();
-  // Orden de las pestañas: «Todos» al final
-  await expect(tabs.locator('button')).toHaveText([/^Por contestar/, /^Me interesan/, /^Entrevistas/, /^Contratados/, /^Cerrados/, /^Todos/]);
+  // Orden de las pestañas: «Novedades» la primera y «Todos» al final
+  await expect(tabs.locator('button')).toHaveText([/^Novedades/, /^Por contestar/, /^Me interesan/, /^Entrevistas/, /^Contratados/, /^Cerrados/, /^Todos/]);
+  // Laura ha retirado una solicitud y ha confirmado el contrato: hay novedades,
+  // así que Candidatos se abre ahí, que es lo que avisa el número del menú
+  await expect(tabs.locator('button[aria-selected="true"]')).toHaveText(/^Novedades/);
+  await tabs.getByRole('tab', { name: /^Por contestar/ }).click();
   await expect(tabs.locator('button[aria-selected="true"]')).toHaveText(/^Por contestar\s*0/);
   await seVe(c, 'Ahora no hay nadie aquí.');
   const visibles = c.locator('#portal-reales-lista .cand-real').locator('visible=true');
@@ -472,9 +476,14 @@ test('6b. Candidatos: se abre en «Por contestar» y cada persona sale solo en s
   await c.locator('#portal-reales-lista [onclick^="abrirFichaCandidato"]').locator('visible=true').first().click();
   await c.locator('#screen-ficha .back').locator('visible=true').first().click();
   await expect(c.locator('#etapa-tabs').locator('visible=true').first().locator('button[aria-selected="true"]')).toHaveText(/^Contratados/);
-  // Al ir a otra pantalla y volver a Candidatos, se abre otra vez en «Por contestar»
+  // Vistas ya las dos fichas, no queda nada sin leer: la pestaña «Novedades»
+  // desaparece y al volver a Candidatos se abre otra vez en «Por contestar»
+  await c.locator('#etapa-tabs').locator('visible=true').first().getByRole('tab', { name: /^Cerrados/ }).click();
+  await c.locator('#portal-reales-lista [onclick^="abrirFichaCandidato"]').locator('visible=true').first().click();
+  await c.locator('#screen-ficha .back').locator('visible=true').first().click();
   await c.evaluate(() => showScreen('inicio'));
   await c.evaluate(() => showScreen('portal'));
+  await expect(c.locator('#etapa-tabs').locator('visible=true').first().getByRole('tab', { name: /^Novedades/ })).toHaveCount(0);
   await expect(c.locator('#etapa-tabs').locator('visible=true').first().locator('button[aria-selected="true"]')).toHaveText(/^Por contestar/);
 });
 

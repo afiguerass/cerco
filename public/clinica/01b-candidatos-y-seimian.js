@@ -323,6 +323,9 @@ function verCandidatosDeOferta(id){
   try { l = getSavedOffers(); } catch(e){}
   ofertaEnPortal = null;
   for(var i=0;i<l.length;i++){ if(String(l[i].id) === String(id)) ofertaEnPortal = l[i]; }
+  // aviso para CERCO_candidatosAlEntrar (clinica/09-cada-profesion.js): aquí el
+  // filtro de oferta se queda, porque se entra desde esa oferta a propósito
+  window.__portalDesdeOferta = true;
   showScreen('portal');
 }
 

@@ -190,7 +190,16 @@
   var VISTOS_K = 'cerco_msg_vistos';
   function vistos(){ try{ return JSON.parse(localStorage.getItem(VISTOS_K) || '{}'); }catch(x){ return {}; } }
   function marcarVistos(c){ var v = vistos(); v[c.id] = (c.mensajes || []).length; try{ localStorage.setItem(VISTOS_K, JSON.stringify(v)); }catch(x){} }
-  window.mensajesSinLeer = function(c){ var m = (c.mensajes || []), v = vistos()[c.id] || 0; return m.slice(v).filter(function(x){ return x.de === 'candidato'; }).length; };
+  window.mensajesSinLeer = function(c){
+    // Lo visto se guarda en la nube (clinica/18-avisos.js), así que si se lee en
+    // el móvil tampoco sale en el ordenador. Si aún no ha llegado, lo de antes.
+    if(window.CERCO_msgsVistosCl){
+      var n = CERCO_msgsVistosCl(c.id);
+      if(n !== null) return Math.max(0, (c.mensajes || []).filter(function(x){ return x.de === 'candidato'; }).length - n);
+    }
+    var m = (c.mensajes || []), v = vistos()[c.id] || 0;
+    return m.slice(v).filter(function(x){ return x.de === 'candidato'; }).length;
+  };
   function bloqueMensajes(c){
     if(c.estado === 'retirada') return '';
     var m = c.mensajes || [];
@@ -292,7 +301,8 @@
         var extra = [];
         var n = mensajesSinLeer(c);
         if(n) extra.push('<span style="background:#1A56DB;color:white;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;">'+n+' mensaje'+(n>1?'s':'')+'</span>');
-        if(c.estado === 'contratada') extra.push('<span style="background:#059669;color:white;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;">Contratada</span>');
+        // «Contratada» ya sale en la etiqueta de estado de la tarjeta
+        // (clinica/02-solicitudes-reales.js): aquí salía dos veces.
         if(c.cita && c.estado === 'entrevista') extra.push('<span style="background:'+(c.cita.estado==='confirmada'?'#E8F8F1':(c.cita.estado==='cambio'?'#FFF4E5':'#F1F3F6'))+';color:'+(c.cita.estado==='confirmada'?'#0E9F6E':(c.cita.estado==='cambio'?'#B45309':'#4B5563'))+';border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;text-transform:none;">'+e(fechaCita(c.cita.fecha).split(' · ')[0])+' · '+(c.cita.estado==='confirmada'?'confirmada':(c.cita.estado==='cambio'?'pide otro día':'sin confirmar'))+'</span>');
         if(c.estado === 'enviada' || c.estado === 'vista'){
           var hh = window._hHab ? _hHab(c) : (Date.now() - new Date(c.fecha)) / 3600000;

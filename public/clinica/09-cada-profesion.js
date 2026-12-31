@@ -40,10 +40,12 @@
   }
 
   /* ---------- Candidatos ---------- */
-  // Candidatos se abre en «Por contestar»: cada persona sale solo en la pestaña de su fase.
+  // Candidatos se abre en «Novedades» si hay algo sin leer y, si no, en «Por
+  // contestar»: cada persona sale solo en la pestaña de su fase.
   var PROF_C = '', ETAPA = 'nuevas';
   // Cada solicitud está en una etapa. Es lo que contesta a «¿dónde ha ido?».
   var ETAPAS = [
+    ['nov', 'Novedades', 'Lo que ha pasado desde la última vez que miraste, sea de la oferta que sea: solicitudes nuevas, mensajes, entrevistas aceptadas o cambiadas de día y contratos confirmados. Al abrir cada ficha deja de salir aquí.'],
     ['nuevas', 'Por contestar', 'Solicitudes que aún no has contestado. Lo acordado son 2 días laborables; a los 5 se cierran solas y el candidato lo ve.'],
     ['int', 'Me interesan', 'Quienes has marcado con «Me interesa». Ellos ven que siguen en el proceso. Se quedan aquí 5 días laborables: en ese tiempo proponles entrevista o ciérralo con un motivo. Si no, la solicitud se cierra sola.'],
     ['entr', 'Entrevistas', 'Con entrevista propuesta o confirmada. Las tienes también, por día y hora, en tu Agenda.'],
@@ -64,8 +66,24 @@
   window.CERCO_etapaDe = etapaDe;
   window.verProfesionCand = function(k){ PROF_C = k; agruparCandidatos(); try{ document.getElementById('portal-reales').scrollIntoView({block:'start', behavior:'smooth'}); }catch(x){} };
   window.CERCO_etapa = function(k){ ETAPA = k || ''; agruparCandidatos(); };
-  // La usa showScreen (clinica/01i-navegacion.js) al entrar en Candidatos
-  window.CERCO_candidatosAlEntrar = function(){ ETAPA = 'nuevas'; };
+  /* Cuántas novedades tiene una solicitud (clinica/18-avisos.js). Sin ese
+     archivo, ninguna: la pestaña «Novedades» no sale y todo sigue igual. */
+  function novedadesDe(x){ try{ return window.CERCO_novedadesCand ? CERCO_novedadesCand(x) : 0; }catch(z){ return 0; } }
+  function hayNovedades(){
+    var l = []; try{ l = (window.CERCO_candidaturas ? CERCO_candidaturas() : []) || []; }catch(z){}
+    return l.some(function(x){ return novedadesDe(x) > 0; });
+  }
+  /* La usa showScreen (clinica/01i-navegacion.js) al entrar en Candidatos.
+     Si hay novedades se abre en «Novedades», que es lo que el número del menú
+     está avisando; si no, en «Por contestar», como siempre.
+     Y se quita el filtro de oferta: entrando por el menú se ven todas, no solo
+     las de la última oferta que se abrió. Al entrar desde una oferta concreta
+     (verCandidatosDeOferta) el filtro se respeta. */
+  window.CERCO_candidatosAlEntrar = function(){
+    ETAPA = hayNovedades() ? 'nov' : 'nuevas';
+    if(!window.__portalDesdeOferta){ try{ ofertaEnPortal = null; }catch(z){} }
+    window.__portalDesdeOferta = false;
+  };
   window.CERCO_verEtapa = function(k){
     if(PROF_C === 'guardados') PROF_C = '';
     var m = document.getElementById('modal-cand'); if(m){ m.remove(); document.body.style.overflow = ''; }
@@ -93,12 +111,16 @@
     box.classList.remove('rgrid'); box.classList.add('prof-lista');
     var grupos = {}, cuenta = {}, total = 0;
     var gs = guardados(), nGuard = 0;
-    var nEt = {nuevas:0, int:0, entr:0, contr:0, cerr:0}, totalEt = 0;
+    var nEt = {nuevas:0, int:0, entr:0, contr:0, cerr:0}, totalEt = 0, nNov = 0, conNov = {};
     cards.forEach(function(c){
       var x = por[c.dataset.id]; if(!x) return;
       var k = etapaDe(x); nEt[k]++; totalEt++; c.dataset.etapa = k;
+      // «Novedades» no es una fase del proceso: una solicitud puede estar en
+      // cualquiera y tener algo sin leer, así que se cuenta aparte.
+      if(novedadesDe(x) > 0){ conNov[c.dataset.id] = 1; nNov++; }
       marcarEtapa(c, x, k);
     });
+    if(ETAPA === 'nov' && !nNov) ETAPA = 'nuevas';
     // «Todos»: una tarjeta por persona (la de su solicitud más avanzada)
     var mejor = {}, nPersonas = 0;
     cards.forEach(function(c){
@@ -109,7 +131,7 @@
     });
     cards.forEach(function(c){
       var x = por[c.dataset.id], repetida = !!x && mejor[personaDe(x)] !== c;
-      c.classList.toggle('oculta-e', ETAPA ? c.dataset.etapa !== ETAPA : repetida);
+      c.classList.toggle('oculta-e', ETAPA === 'nov' ? !conNov[c.dataset.id] : (ETAPA ? c.dataset.etapa !== ETAPA : repetida));
     });
     cards.forEach(function(c){
       var on = gs.indexOf(c.dataset.id) > -1; if(on && (por[c.dataset.id]||{}).estado !== 'retirada') nGuard++;
@@ -147,8 +169,10 @@
     ['etapa-tabs','etapa-nota'].forEach(function(id){ var v = document.getElementById(id); if(v) v.remove(); });
     if(totalEt){
       var th = '<div class="etapas" id="etapa-tabs" role="tablist" aria-label="Etapa del proceso">' + ETAPAS.map(function(t){
-        var n = t[0] ? nEt[t[0]] : nPersonas, on = ETAPA === t[0];
-        return '<button type="button" role="tab" class="etapa'+(on ? ' on' : '')+(t[0] === 'nuevas' && n ? ' urg' : '')+'" aria-selected="'+on+'" onclick="CERCO_etapa(\''+t[0]+'\')">'+t[1]+' <b>'+n+'</b></button>';
+        // «Novedades» solo sale cuando hay algo sin leer
+        if(t[0] === 'nov' && !nNov) return '';
+        var n = t[0] === 'nov' ? nNov : (t[0] ? nEt[t[0]] : nPersonas), on = ETAPA === t[0];
+        return '<button type="button" role="tab" class="etapa'+(on ? ' on' : '')+((t[0] === 'nuevas' || t[0] === 'nov') && n ? ' urg' : '')+'" aria-selected="'+on+'" onclick="CERCO_etapa(\''+t[0]+'\')">'+t[1]+' <b>'+n+'</b></button>';
       }).join('') + '</div>';
       var et = ETAPAS.filter(function(t){ return t[0] === ETAPA; })[0];
       if(et && (ETAPA || !visTotal)) th += '<div class="etapa-nota" id="etapa-nota">'+e(et[2])+(visTotal ? '' : ' <b>Ahora no hay nadie aquí.</b>')+'</div>';

@@ -90,6 +90,10 @@
     ponerEn('.tab[data-v="inicio"]', c.inicio);
     ponerEn('.nav-item[data-v="agenda"]', c.agenda);
     ponerEn('.tab[data-v="agenda"]', c.agenda);
+    // los mensajes sin leer, en su sección y en el botón de la barra de arriba
+    var nm = 0; try{ nm = CERCO_sinLeerTotalPro(); }catch(e){}
+    ponerEn('.nav-item[data-v="mensajes"]', nm);
+    ponerEn('#mtop-msg', nm);
     marcarTarjetas();
   }
   window.CERCO_pintarAvisosPro = pintar;

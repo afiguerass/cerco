@@ -91,7 +91,7 @@ function solsActivas(){ return S.sols.filter(function(s){ return s.estado !== 'r
 /* ================================================================
    NAVEGACIÓN
    ================================================================ */
-var VISTAS_APP = ['inicio','descubrir','ofertas','oferta','solicitudes','solicitud','agenda','perfil','herramientas'];
+var VISTAS_APP = ['inicio','descubrir','ofertas','oferta','solicitudes','solicitud','mensajes','agenda','perfil','herramientas'];
 var _saltant = false;
 /* Ir a una pantalla del portal (y pintar Herramientas al entrar) (Fase 1: una sola versión) */
 function ir(v, arg, noHist){
@@ -113,10 +113,11 @@ function _irBase(v, arg, noHist){
   if(v === 'ofertas') pintarOfertas();
   document.body.classList.toggle('en-dx', v === 'descubrir');
   if(v === 'descubrir'){ try{ pintarDescubrir(); }catch(e){} } else { try{ document.querySelectorAll('#dx video').forEach(function(x){ x.pause(); }); }catch(e){} }
-  try{ var tt = {inicio:'Inicio', descubrir:'Descubrir', ofertas:'Ofertas', oferta:'Oferta', solicitudes:'Mis solicitudes', solicitud:'Solicitud', agenda:'Agenda', perfil:'Mi perfil', herramientas:'Herramientas'}[v]; $('mtop-t').textContent = tt || ''; }catch(e){}
+  try{ var tt = {inicio:'Inicio', descubrir:'Descubrir', ofertas:'Ofertas', oferta:'Oferta', solicitudes:'Mis solicitudes', solicitud:'Solicitud', mensajes:'Mensajes', agenda:'Agenda', perfil:'Mi perfil', herramientas:'Herramientas'}[v]; $('mtop-t').textContent = tt || ''; }catch(e){}
   if(v === 'oferta') pintarDetalle();
   if(v === 'solicitudes') pintarSolicitudes();
   if(v === 'solicitud') pintarSolicitud();
+  if(v === 'mensajes'){ try{ pintarMensajes(); }catch(e){} }
   if(v === 'agenda'){ try{ pintarAgenda(); }catch(e){} try{ if(window.CERCO_vistoAgendaPro) CERCO_vistoAgendaPro(); }catch(e){} }
   if(v === 'perfil') pintarPerfil();
   if(!noHist && !_saltant){

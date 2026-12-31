@@ -112,6 +112,7 @@ window.showScreen = function(id){
   try{ if(window.CERCO_interfazTrasPantalla) CERCO_interfazTrasPantalla(id); }catch(x){}
   // La Agenda se pinta al entrar (clinica/12-todo-conectado.js)
   if(id === 'agenda' && window.CERCO_agendaAlMostrar) CERCO_agendaAlMostrar();
+  if(id === 'mensajes' && window.CERCO_pintarMensajes) CERCO_pintarMensajes();
   // «Buscar talento» trae la primera página al entrar (clinica/17-buscar-talento.js)
   if(id === 'buscar' && window.CERCO_buscarAlMostrar) CERCO_buscarAlMostrar();
   // Al entrar, lo de esa pantalla deja de estar sin leer (clinica/18-avisos.js)

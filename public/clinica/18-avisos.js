@@ -87,11 +87,15 @@
     ponerEn('.shell-nav-item[data-screen="portal"]', c.portal);
     ponerEn('.shell-nav-item[data-screen="agenda"]', c.agenda);
     ponerEn('.shell-nav-item[data-screen="buscar"]', c.buscar);
+    // los mensajes sin leer, también en su sección
+    var nm = 0; try{ nm = CERCO_sinLeerTotalCl(); }catch(x){}
+    ponerEn('.shell-nav-item[data-screen="mensajes"]', nm);
+    ponerEn('#msheet-mensajes', nm);
     ponerEn('.mtab[data-tab="portal"]', c.portal);
     ponerEn('#msheet-agenda', c.agenda);
     ponerEn('#msheet-buscar', c.buscar);
-    // en el móvil, Agenda y Buscar talento viven dentro de «Más»
-    ponerEn('.mtab[data-tab="_more"]', c.agenda + c.buscar);
+    // en el móvil, Agenda, Mensajes y Buscar talento viven dentro de «Más»
+    ponerEn('.mtab[data-tab="_more"]', c.agenda + c.buscar + nm);
     marcarTarjetas();
   }
   window.CERCO_pintarAvisos = pintar;

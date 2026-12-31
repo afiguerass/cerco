@@ -80,7 +80,12 @@ function pintarOfertas(){
     return;
   }
   l = ordenarOfertas(l);
-  if(S.filtro === 'guardadas'){ var nz = $('of-nota'); if(nz) nz.innerHTML = svg('bookmark','#1A56DB',14)+'<span><b>'+l.length+(l.length === 1 ? ' oferta guardada' : ' ofertas guardadas')+'</b>, estén donde estén</span>'; }
+  if(S.filtro === 'guardadas'){
+    var nz = $('of-nota');
+    // Con dos o más guardadas, el atajo para verlas una al lado de la otra
+    if(nz) nz.innerHTML = svg('bookmark','#1A56DB',14)+'<span><b>'+l.length+(l.length === 1 ? ' oferta guardada' : ' ofertas guardadas')+'</b>, estén donde estén</span>'
+      + (l.length >= 2 ? '<button class="btn btn-s nota-cmp" id="of-comparar" onclick="compararGuardadas()">'+svg('scale','#66328A',15)+'Comparar</button>' : '');
+  }
   else pintarNotaZona(l.length, fuera);
   var av = '';
   if(S.errOfertas && !hayReales()) av = '<div class="aviso">'+svg('info','#8A5A00',16)+'<span>No hemos podido cargar las ofertas. Revisa tu conexión y vuelve a abrir esta pantalla.</span></div>';

@@ -44,6 +44,13 @@ var HERRAMIENTAS = [
 ];
 
 function abrirHerramienta(id, of){ HER.t = id || null; if(of !== undefined) HER.of = of; ir('herramientas'); }
+/* Desde «Ofertas guardadas»: abre el comparador ya con las guardadas puestas,
+   para no tener que volver a elegirlas una por una. */
+function compararGuardadas(){
+  var g = ((S.perfil || {}).guardadas || []).filter(function(id){ return !!buscarOferta(id); });
+  HER.cmp = g.slice(0, 3).map(String);
+  abrirHerramienta('comparar');
+}
 function pintarHerr(){
   var box = $('hr-box'); if(!box) return;
   if(!HER.t) box.innerHTML = portadaHerr();
@@ -269,15 +276,73 @@ function hComparar(){
     ['Valoración', function(o){ cargarValoraciones(o.clinicaId); var m = mediaValoraciones(o.clinicaId); return m ? {t: String(m.m).replace('.',',') + ' de 5 (' + m.n + ')', v:m.m} : {t:'Aún sin media', v:null}; }],
     ['Le falta a su equipo', function(o){ var eq = ((S.clinicas[o.clinicaId]||{}).equipo) || {}; if(!eq.fiable || !eq.falta) return {t:'—', v:null}; var tu = p.disc && (eq.falta === p.disc.dom || eq.falta === p.disc.sec); return {t: NOMBRE[eq.falta] + (tu ? ' · eres tú' : ''), v: tu ? 1 : 0}; }]
   ];
-  h += '<div class="hr-tabla"><table><thead><tr><th></th>' + os.map(function(o){ return '<th><a href="#" onclick="event.preventDefault(); ir(\'oferta\',\''+esc(o.id)+'\')">'+esc(o.titulo)+'</a><small>'+esc(o.clinica||'')+'</small></th>'; }).join('') + '</tr></thead><tbody>';
-  filas.forEach(function(f){
+  // Se calculan todas las casillas de una vez: con ellas se pinta la tabla
+  // del ordenador, las tarjetas del móvil y la frase de arriba.
+  var datos = filas.map(function(f){
     var cs = os.map(f[1]), vs = cs.map(function(c){ return c.v; }).filter(function(v){ return v !== null; });
     var mejor = vs.length > 1 && Math.max.apply(null, vs) !== Math.min.apply(null, vs) ? Math.max.apply(null, vs) : null;
-    h += '<tr><th scope="row">'+esc(f[0])+'</th>' + cs.map(function(c){ return '<td'+(mejor !== null && c.v === mejor ? ' class="mejor"' : '')+'>'+esc(c.t)+'</td>'; }).join('') + '</tr>';
+    return { t:f[0], cs:cs, mejor:mejor };
   });
-  h += '</tbody></table></div><p class="hint">En verde, la mejor de cada fila. El neto es orientativo (escala general del IRPF, sin situación familiar).</p>';
+
+  h += frasePorQue(os, datos);
+
+  // Ordenador: una columna por oferta
+  h += '<div class="hr-tabla"><table><thead><tr><th></th>' + os.map(function(o){ return '<th><a href="#" onclick="event.preventDefault(); ir(\'oferta\',\''+esc(o.id)+'\')">'+esc(o.titulo)+'</a><small>'+esc(o.clinica||'')+'</small></th>'; }).join('') + '</tr></thead><tbody>';
+  datos.forEach(function(f){
+    h += '<tr><th scope="row">'+esc(f.t)+'</th>' + f.cs.map(function(c){ return '<td'+(f.mejor !== null && c.v === f.mejor ? ' class="mejor"' : '')+'>'+esc(c.t)+'</td>'; }).join('') + '</tr>';
+  });
+  h += '</tbody></table></div>';
+
+  // Móvil: una tarjeta por oferta, con las mismas filas. En una pantalla
+  // estrecha, una tabla de tres columnas no se puede leer sin ir arrastrando.
+  h += '<div class="cmp-cards">' + os.map(function(o, i){
+    return '<div class="cmp-card"><button type="button" class="cmp-card-t" onclick="ir(\'oferta\',\''+esc(o.id)+'\')"><b>'+esc(o.titulo)+'</b><small>'+esc(o.clinica||'')+'</small></button>'
+      + datos.map(function(f){
+          var c = f.cs[i], gana = f.mejor !== null && c.v === f.mejor;
+          return '<div class="cmp-r'+(gana ? ' mejor' : '')+'"><span>'+esc(f.t)+'</span><b>'+esc(c.t)+(gana ? ' '+svg('check','#0B5B43',14) : '')+'</b></div>';
+        }).join('')
+      + '</div>';
+  }).join('') + '</div>';
+
+  h += '<p class="hint">En verde, la mejor de cada fila. El neto es orientativo (escala general del IRPF, sin situación familiar).</p>';
   return h;
 }
+
+/* La frase de arriba: cuál sale mejor parada y por qué. No es una opinión:
+   se cuentan las filas que gana cada una y se nombran las dos más claras. */
+var PORQUE = {
+  'Distancia': 'está más cerca de tu casa',
+  'Encaje': 'encaja mejor con tu forma de trabajar',
+  'Neto al mes': 'te quedaría más limpio al mes',
+  'Contrato': 'el contrato es mejor',
+  'Cómo responde': 'esa clínica contesta más y antes',
+  'Valoración': 'está mejor valorada',
+  'Le falta a su equipo': 'es justo lo que le falta a su equipo'
+};
+function frasePorQue(os, datos){
+  if(os.length < 2) return '';
+  var gana = os.map(function(){ return []; });
+  datos.forEach(function(f){
+    if(f.mejor === null || !PORQUE[f.t]) return;
+    var cuantas = f.cs.filter(function(c){ return c.v === f.mejor; }).length;
+    if(cuantas !== 1) return;                       // empate: no cuenta para nadie
+    f.cs.forEach(function(c, i){ if(c.v === f.mejor) gana[i].push(f.t); });
+  });
+  var top = 0;
+  for(var i = 1; i < gana.length; i++) if(gana[i].length > gana[top].length) top = i;
+  var empatada = gana.filter(function(g){ return g.length === gana[top].length; }).length > 1;
+  if(!gana[top].length || empatada){
+    return '<div class="cmp-tip">'+svg('scale','#66328A',17)+'<span>Están muy igualadas. Mira la fila que más te importe a ti: no todo el mundo decide por lo mismo.</span></div>';
+  }
+  var pq = gana[top].slice(0, 2).map(function(t){ return PORQUE[t]; });
+  // Si dos ofertas son de la misma clínica, el nombre de la clínica no dice
+  // cuál es: entonces se la nombra por el puesto.
+  var repe = os.filter(function(o, i){ return i !== top && (o.clinica || '') === (os[top].clinica || ''); }).length > 0;
+  var quien = (repe || !os[top].clinica) ? os[top].titulo : os[top].clinica;
+  return '<div class="cmp-tip">'+svg('scale','#66328A',17)+'<span>La de <b>'+esc(quien)+'</b> es la que sale mejor parada: '
+    + esc(pq.length === 2 ? pq[0] + ' y ' + pq[1] : pq[0]) + '. Decides tú.</span></div>';
+}
+
 function alternarCmp(id){
   id = String(id); var i = HER.cmp.indexOf(id);
   if(i > -1) HER.cmp.splice(i, 1); else { if(HER.cmp.length >= 3) HER.cmp.shift(); HER.cmp.push(id); }

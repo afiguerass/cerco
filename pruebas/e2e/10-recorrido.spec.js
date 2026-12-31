@@ -233,6 +233,14 @@ test('4b. La profesional sube su vídeo y su CV', async () => {
   await expect(page.locator('#ev2-t')).toHaveCount(0);
   await page.locator('input[onchange^="elegirCV"]').setInputFiles(A.archivo('cv-prueba.pdf'));
   await seVe(page, 'cv-prueba.pdf');
+  // Al subir el CV se ofrece rellenar el perfil con lo que pone dentro
+  // (profesional/15-cv-a-perfil.js). Aquí no toca: se cierra y se sigue.
+  const rev = page.locator('#cvr-t');
+  await rev.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => {});
+  if (await rev.count()) {
+    await page.getByRole('button', { name: 'Ahora no' }).click();
+    await expect(rev).toHaveCount(0);
+  }
   await seVe(page, 'Tu perfil está al 86 %');
   await capturar(page, 'pro-11-mi-perfil');
   // El vídeo y el CV se han guardado en la base de datos (en trozos)

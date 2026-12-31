@@ -567,6 +567,36 @@ han marcado en este sistema. Se arregla abriéndolas una vez.
 **Pendiente menor:** el documento de lo visto crece con cada solicitud. Para un piloto no
 es nada, pero si algún día hay miles habría que ir limpiando las viejas.
 
+## Bloque C · Ayudas para el profesional (31 de diciembre) — TERMINADO
+
+Los tres puntos. **Nada de esto es IA**: no hay servidor ni nada de pago, todo
+pasa dentro del navegador de la persona. Son plantillas y cuentas de siempre, y
+en ningún sitio se dice lo contrario. **No hace falta tocar las reglas de
+Firebase en ninguno de los tres.**
+
+- **18. Escribir la presentación.** Antes las tres versiones salían muy
+  parecidas y solo usaban la profesión, los años y los puntos fuertes. Ahora usa
+  además la titulación, las clínicas donde ha trabajado, su forma de trabajar del
+  test, la jornada que busca, cuándo puede empezar y su zona. Y las tres
+  versiones son de verdad distintas: «Cercana» (habla ella), «Profesional» (los
+  datos por delante) y «Corta» (dos frases). El texto cae en el recuadro y no se
+  guarda hasta que le da a «Guardar cambios». Prueba: `87-presentacion`.
+- **19. Rellenar el perfil desde el CV.** Al subir el CV en PDF se lee su texto
+  y sale «Esto es lo que pone en tu CV»: teléfono, correo, titulación, años de
+  experiencia, número de colegiado y las clínicas donde ha trabajado. Cada cosa
+  con su casilla; lo que no tenía viene marcado, lo que ya tenía no, y debajo
+  pone «Ahora tienes: …». **El CV no sale de su móvil para esto**: el texto se
+  lee en el propio navegador, con la librería que ya usábamos para verlo. Si el
+  PDF es una foto escaneada, lo dice y le pide rellenarlo a mano. Pruebas:
+  `88-cv-al-perfil` (dos), con dos PDF de ejemplo.
+- **20. Comparar ofertas.** El comparador ya existía en Herramientas. Ahora:
+  botón **«Comparar»** en «Ofertas guardadas» (con dos o más) que lo abre ya con
+  ellas puestas; una **frase arriba** que dice cuál sale mejor parada y por qué,
+  contando las filas que gana cada una («está más cerca de tu casa y te quedaría
+  más limpio al mes. Decides tú»), o «están muy igualadas» si no hay una clara; y
+  en el **móvil, una tarjeta por oferta** en vez de una tabla de tres columnas
+  que había que arrastrar. Prueba: `89-comparar-ofertas`.
+
 ## Bloque B · Mejoras (31 de diciembre) — TERMINADO
 
 Los diez puntos. Solo el 17 toca las reglas de Firebase; los otros nueve, no.

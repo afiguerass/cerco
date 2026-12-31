@@ -47,6 +47,13 @@ async function prepararContexto(context) {
     if (u.hostname === 'fonts.googleapis.com') {
       return route.fulfill({ status: 200, contentType: 'text/css', body: leer(path.join(RECURSOS, 'fuentes', 'inter.css')) });
     }
+    // El mapa de la ficha de la oferta (OpenStreetMap). En las pruebas no hay
+    // internet, así que se pone un recuadro liso: así la captura es siempre
+    // igual y no depende de que carguen los azulejos del mapa.
+    if (u.hostname === 'www.openstreetmap.org' || u.hostname === 'openstreetmap.org') {
+      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
+        body: '<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#E8EDF2;font:13px system-ui;color:#6B7280;display:flex;align-items:center;justify-content:center;}</style><div>Mapa</div>' });
+    }
     if (u.hostname === 'fonts.gstatic.com') {
       const archivo = path.join(RECURSOS, 'fuentes', path.basename(u.pathname));
       if (fs.existsSync(archivo)) return route.fulfill({ status: 200, contentType: 'font/woff2', body: leer(archivo) });

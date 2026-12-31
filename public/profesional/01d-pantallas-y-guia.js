@@ -173,6 +173,27 @@ function cellUbic(o){
     + (k !== null ? '<div class="km-sub'+(fuera ? ' lejos' : '')+'">'+(k < 1 ? 'En tu misma zona' : 'A '+k+' km de '+esc(p.geo.n))+(fuera ? ' · más lejos de lo que marcaste ('+esc(txtRadioCorto(p.radio||25))+')' : '')+'</div>' : '')
     + '</div>';
 }
+/* Mapa de dónde está la clínica. Usa OpenStreetMap, que es gratis y no pide
+   cuenta ni tarjeta. Marca el municipio de la oferta, no el número de la
+   calle: la dirección exacta la da la clínica cuando queda contigo. El mapa
+   no se carga hasta que bajas hasta él, para no gastar datos de más. */
+function mapaCard(o){
+  if(o.ejemplo) return '';
+  var g = geoOferta(o);
+  if(!g || g.lat == null || g.lng == null) return '';
+  var lat = +g.lat, lng = +g.lng;
+  if(isNaN(lat) || isNaN(lng)) return '';
+  var d = 0.035; // un recuadro de unos 5 km alrededor
+  var caja = [lng - d, lat - d, lng + d, lat + d].map(function(x){ return x.toFixed(4); }).join(',');
+  var src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + caja + '&layer=mapnik&marker=' + lat.toFixed(5) + ',' + lng.toFixed(5);
+  var comoLlegar = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((o.clinica ? o.clinica + ', ' : '') + (o.ubicacion || ''));
+  return '<div class="card"><h3>'+svg('pin','currentColor',16)+'Dónde está</h3>'
+    + '<div class="mapa"><iframe src="'+esc(src)+'" loading="lazy" title="Mapa de '+esc(o.ubicacion||'la zona')+'" referrerpolicy="no-referrer"></iframe></div>'
+    + '<div class="mapa-pie"><span>'+esc(o.ubicacion || '')+'</span>'
+    + '<a class="link" href="'+esc(comoLlegar)+'" target="_blank" rel="noopener noreferrer">Cómo llegar</a></div>'
+    + '<div class="hint" style="margin-top:8px;">Es la zona de la clínica. La dirección exacta te la da ella cuando quedéis.</div>'
+    + '</div>';
+}
 /* Detalle de una oferta, con el bloque de confianza (Fase 1: una sola versión) */
 function pintarDetalle(){
   var r = _pintarDetalleBase.apply(this, arguments);
@@ -217,7 +238,7 @@ function _pintarDetalleBase(){
     if(mv) respCard += '<div style="display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid #F3F4F6;font-size:13.5px;">'+svg('star','#F0A000',16)+'<b>'+String(mv.m).replace('.',',')+' de 5</b><span style="color:#6B7280;">· así valoran su proceso '+mv.n+' profesionales</span></div>';
     respCard += '</div>';
   }
-  var clinCard = procesoCard(o) + tarjetaClinica(o, cl, d);
+  var clinCard = procesoCard(o) + tarjetaClinica(o, cl, d) + mapaCard(o);
 
   var cta;
   if(o.ejemplo) cta = '<div class="aviso" style="margin:0;">'+svg('info','#8A5A00',16)+'<span>Es una oferta de ejemplo: no se puede solicitar.</span></div>';
@@ -225,11 +246,12 @@ function _pintarDetalleBase(){
   else if(sol) cta = '<button class="btn btn-s btn-block" onclick="ir(\'solicitud\',\''+esc(sol.id)+'\')">'+svg('check','#0E9F6E',16)+'Ya la has solicitado · Ver en qué punto está</button>';
   else if(!d) cta = '<button class="btn btn-p btn-block" onclick="abrirTest(false)">Haz el test para poder solicitarla</button>';
   else cta = '<button class="btn btn-p btn-block" onclick="modalSolicitar(\''+esc(o.id)+'\')">'+svg('send','#fff',16)+'Solicitar esta oferta</button>';
-  // Conocer la clínica antes: un paso más ligero que solicitar
+  // Conocer la clínica antes: un paso más ligero que solicitar. Va como enlace
+  // de texto debajo, no como segundo botón: el botón que manda es «Solicitar».
   if(!o.ejemplo && !(sol && sol.estado !== 'retirada') && !(sol && sol.estado === 'retirada')){
     var sec = vis
-      ? '<button class="btn btn-s btn-block" onclick="ir(\'solicitud\',\''+esc(vis.id)+'\')" style="color:#66328A;">'+svg('pin','#66328A',16)+'Pediste conocer la clínica · '+esc(txtEstado(vis))+'</button>'
-      : '<button class="btn btn-s btn-block" onclick="modalVisita(\''+esc(o.id)+'\')">'+svg('pin','currentColor',16)+'Quiero conocer la clínica</button>';
+      ? '<button class="cta-sec hecho" onclick="ir(\'solicitud\',\''+esc(vis.id)+'\')">'+svg('pin','#66328A',15)+'Pediste conocer la clínica · '+esc(txtEstado(vis))+'</button>'
+      : '<button class="cta-sec" onclick="modalVisita(\''+esc(o.id)+'\')">'+svg('pin','currentColor',15)+'¿Prefieres conocerla antes? Pide una visita</button>';
     cta = '<div class="cta-dos">' + cta + sec + '</div>';
   }
 

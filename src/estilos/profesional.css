@@ -329,8 +329,13 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:url("data:im
 @media (max-width:600px){ .po-eye{letter-spacing:.8px;font-size:10.5px;} }
 @media (max-width:360px){ .pc-noti small{display:none;} .po h1{font-size:36px;} }
 /* clínica a l'oferta */
-.cta-dos{display:grid;grid-template-columns:2fr 1fr;gap:10px;}
-@media (max-width:600px){ .cta-dos{grid-template-columns:1fr;gap:8px;} }
+/* «Solicitar» es el botón que manda. Conocer la clínica antes es un paso
+   suave, así que va debajo como enlace de texto y no le hace sombra. */
+.cta-dos{display:block;}
+.cta-sec{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:10px;background:none;border:none;padding:6px 4px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:3px;line-height:1.4;}
+.cta-sec:hover{color:var(--ink);}
+.cta-sec.hecho{color:#66328A;text-decoration:none;font-weight:700;}
+.cta-sec:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px;}
 .sol-r{display:flex;align-items:center;gap:6px;flex-shrink:0;}
 @media (max-width:420px){ .sol{flex-wrap:wrap;} .sol-r{width:100%;justify-content:space-between;padding-left:54px;} }
 .cl-fotos{display:grid;gap:6px;margin:0 0 14px;border-radius:12px;overflow:hidden;}
@@ -1078,3 +1083,9 @@ body.en-dx .tab.active .ico{background:rgba(255,255,255,.16);}
 /* Aviso de que la vista en directo de la cámara es un espejo. Solo sale
    mientras grabas: al ver el vídeo ya no hay espejo. */
 .gv-nota{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px;}
+
+/* Mapa de dónde está la clínica (OpenStreetMap) */
+.mapa{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#EEF1F5;line-height:0;}
+.mapa iframe{width:100%;height:220px;border:0;display:block;}
+.mapa-pie{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:13.5px;color:var(--ink);font-weight:600;}
+@media (max-width:600px){ .mapa iframe{height:180px;} }

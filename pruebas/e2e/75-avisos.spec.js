@@ -145,10 +145,10 @@ test('Profesional: número en Mis solicitudes y en Inicio, y se va al mirar', as
   await c.click('#cita-ok');
   await expect.poll(cuenta, { timeout: 30_000 }).not.toBe('');
 
-  // 2b. Y también en Inicio, que es donde el profesional tiene su agenda:
-  //     cuenta desde que se la proponen, no solo cuando ya está confirmada
+  // 2b. Y también en su Agenda: cuenta desde que se la proponen, no solo
+  //     cuando ya está confirmada
   const agenda = () => p.evaluate(() => {
-    const e = document.querySelector('.nav-item[data-v="inicio"] .cerco-cnt');
+    const e = document.querySelector('.nav-item[data-v="agenda"] .cerco-cnt');
     return e ? e.textContent : '';
   });
   await expect.poll(agenda, { timeout: 30_000 }).toBe('1');

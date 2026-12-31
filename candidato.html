@@ -21,6 +21,7 @@
   <button class="nav-item" data-v="inicio" onclick="ir('inicio')"><span data-ico="house"></span>Inicio</button>
   <button class="nav-item" data-v="ofertas" onclick="ir('ofertas')"><span data-ico="search"></span>Ofertas</button>
   <button class="nav-item" data-v="solicitudes" onclick="ir('solicitudes')"><span data-ico="send"></span>Mis solicitudes<span class="cnt" id="nav-cnt" style="display:none"></span></button>
+  <button class="nav-item" data-v="agenda" onclick="ir('agenda')"><span data-ico="cal"></span>Agenda</button>
   <button class="nav-item" data-v="herramientas" onclick="abrirHerramienta(null)"><span data-ico="tools"></span>Herramientas</button>
   <button class="nav-item" data-v="perfil" onclick="ir('perfil')"><span data-ico="user"></span>Mi perfil</button>
   <div class="nav-foot">
@@ -389,6 +390,11 @@
 </section>
 
 <!-- ===================== HERRAMIENTAS ===================== -->
+<!-- ===================== AGENDA ===================== -->
+<section class="view" id="v-agenda">
+  <div class="wrap" id="ag-box"></div>
+</section>
+
 <section class="view" id="v-herramientas">
   <div class="wrap" id="hr-box"></div>
 </section>
@@ -456,6 +462,7 @@
   <button class="tab" data-v="inicio" onclick="ir('inicio')"><span data-ico="house" data-s="21"></span>Inicio</button>
   <button class="tab" data-v="ofertas" onclick="ir('ofertas')"><span data-ico="search" data-s="21"></span>Ofertas</button>
   <button class="tab" data-v="solicitudes" onclick="ir('solicitudes')"><span data-ico="send" data-s="21"></span>Solicitudes<span class="dot" id="tab-cnt" style="display:none"></span></button>
+  <button class="tab" data-v="agenda" onclick="ir('agenda')"><span data-ico="cal" data-s="21"></span>Agenda</button>
   <button class="tab" data-v="herramientas" onclick="abrirHerramienta(null)"><span data-ico="tools" data-s="21"></span>Herramientas</button>
   <button class="tab" data-v="perfil" onclick="ir('perfil')"><span data-ico="user" data-s="21"></span>Perfil</button>
 </nav>
@@ -486,5 +493,6 @@
 <script src="./profesional/09-video-en-grande.js"></script>
 <script src="./profesional/10-como-te-ven.js"></script>
 <script src="./profesional/11-avisos.js"></script>
+<script src="./profesional/12-agenda.js"></script>
 </body>
 </html>

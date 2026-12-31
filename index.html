@@ -1011,36 +1011,19 @@
 
       <!-- Videotrucada: nomes surt si la tria -->
             <div id="ent-bloc-video" style="margin-top:14px;">
-        <div style="background:#0F1C3F;border-radius:12px;padding:16px;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:9px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8AB4FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
-            <span style="font-size:11px;font-weight:800;letter-spacing:.6px;color:#8AB4FF;">SALA LISTA</span>
-          </div>
-          <div style="font-size:12.5px;color:rgba(255,255,255,.7);line-height:1.55;margin-bottom:11px;">
-            Te he creado una sala. No hace falta instalar nada ni tener cuenta: se abre en el navegador, también desde el móvil.
-          </div>
-          <div style="font-size:11.5px;color:rgba(255,255,255,.45);line-height:1.5;margin-bottom:11px;">
-            La dirección es aleatoria: no lleva el nombre de tu clínica ni el del candidato. Solo entra quien la tenga, así que compártela únicamente con esa persona.
-          </div>
-          <div style="background:rgba(255,255,255,.08);border-radius:9px;padding:11px 13px;font-size:12.5px;color:white;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" id="ent-sala-url"></div>
-          <div style="display:flex;gap:8px;margin-top:11px;flex-wrap:wrap;">
-            <button type="button" onclick="abrirSalaEntrevista()" style="flex:1;min-width:130px;background:#1A56DB;color:white;border:none;border-radius:9px;padding:11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Probar la sala ↗</button>
-            <button type="button" onclick="nuevaSalaEntrevista()" style="flex:1;min-width:130px;background:rgba(255,255,255,.1);color:white;border:none;border-radius:9px;padding:11px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;">Crear otra sala</button>
-          </div>
-        </div>
-        <div style="margin-top:10px;text-align:center;">
-          <span onclick="alternarEnlacePropio()" id="ent-propio-toggle" style="font-size:12px;color:#6B7280;cursor:pointer;text-decoration:underline;">Prefiero usar mi Meet o mi Zoom</span>
-        </div>
-        <div id="ent-bloc-propio" style="display:none;margin-top:10px;background:#F8F9FA;border-radius:11px;padding:13px;">
-          <div style="font-size:12.5px;color:#374151;line-height:1.55;margin-bottom:9px;">Crea la reunión donde tú quieras y pega aquí su dirección:</div>
+        <div id="ent-bloc-propio" style="background:#F8F9FA;border-radius:11px;padding:13px;">
+          <div style="font-size:13px;font-weight:800;color:#111827;margin-bottom:4px;">Tu enlace de videollamada</div>
+          <div style="font-size:12.5px;color:#374151;line-height:1.55;margin-bottom:9px;">Crea la reunión donde tú quieras y pega aquí su dirección. El candidato entra desde CERCO: se abre en el navegador y no tiene que instalar nada.</div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px;">
             <a href="https://meet.google.com/new" target="_blank" rel="noopener" style="text-decoration:none;background:white;border:1px solid #E5E7EB;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;color:#374151;">Google Meet ↗</a>
             <a href="https://zoom.us/start/videomeeting" target="_blank" rel="noopener" style="text-decoration:none;background:white;border:1px solid #E5E7EB;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;color:#374151;">Zoom ↗</a>
+            <a href="https://teams.microsoft.com/" target="_blank" rel="noopener" style="text-decoration:none;background:white;border:1px solid #E5E7EB;border-radius:8px;padding:7px 12px;font-size:12px;font-weight:700;color:#374151;">Teams ↗</a>
           </div>
           <div class="link-row">
             <input type="text" id="entrevista-link" placeholder="Pega aquí la dirección de tu reunión" oninput="guardarEnlaceEntrevista()">
           </div>
           <div id="entrevista-link-aviso" style="font-size:11.5px;color:#6B7280;margin-top:7px;line-height:1.5;"></div>
+          <div style="font-size:11.5px;color:#6B7280;margin-top:7px;line-height:1.5;">Se guarda para la próxima vez. Comparte el enlace solo con esa persona.</div>
         </div>
       </div>
 

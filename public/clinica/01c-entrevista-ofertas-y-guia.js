@@ -39,8 +39,6 @@ function confirmInterview_entrevista(){
 
   // Recordem com la va fer l ultima vegada
   try {
-    var prop = localStorage.getItem('cerco_entrevista_propio');
-    if(prop && !usaEnlacePropio) alternarEnlacePropio();
     var g = localStorage.getItem('cerco_entrevista_link');
     var inp = document.getElementById('entrevista-link');
     if(g && inp && !inp.value) inp.value = g;
@@ -54,79 +52,17 @@ function confirmInterview_entrevista(){
 /* Com sera l entrevista. Per defecte, a la clinica: es el que fan
    gairebe sempre i aixi no ha de decidir res. */
 var modoEntrevista = 'video';
-var usaEnlacePropio = false;
 
-/* La sala de la videotrucada.
-   Fem servir Jitsi Meet: es obert, no demana compte a ningu i s obre
-   al navegador. Per a un pilot va sobrat; el dia que hi hagi volum de
-   debo, es canvia per un servei de pagament sense tocar res mes. */
-function _nombreSala(){
-  // El nom de la sala NO porta el nom de la clinica ni el del candidat:
-  // l adreca d una sala circula per WhatsApp i acaba en llocs imprevisibles.
-  // Nomes lletres a l atzar: 20 caracters, impossible d endevinar.
-  var az = '';
-  var letras = 'abcdefghijkmnpqrstuvwxyz23456789';
-  var n = 20;
-  try {
-    if(window.crypto && crypto.getRandomValues){
-      var a = new Uint32Array(n);
-      crypto.getRandomValues(a);
-      for(var i=0;i<n;i++) az += letras.charAt(a[i] % letras.length);
-      return 'cerco-' + az;
-    }
-  } catch(e){}
-  for(var j=0;j<n;j++) az += letras.charAt(Math.floor(Math.random()*letras.length));
-  return 'cerco-' + az;
-}
+/* La sala de la videollamada la pone la clínica: pega el enlace de su
+   Google Meet, su Zoom o su Teams. Antes CERCO creaba una sala en un
+   servicio gratuito (meet.jit.si) que daba error 502 a menudo y dejaba al
+   profesional sin poder entrar. CERCO no fabrica ninguna sala: solo guarda
+   el enlace y lo deja a mano cuando toca. */
 
-function _salaGuardada(){
-  try { return localStorage.getItem('cerco_sala_entrevista') || ''; } catch(e){ return ''; }
-}
-
-function salaEntrevista(){
-  var u = _salaGuardada();
-  if(!u){
-    u = 'https://meet.jit.si/' + _nombreSala();
-    try { localStorage.setItem('cerco_sala_entrevista', u); } catch(e){}
-  }
-  return u;
-}
-
-function nuevaSalaEntrevista(){
-  var u = 'https://meet.jit.si/' + _nombreSala();
-  try { localStorage.setItem('cerco_sala_entrevista', u); } catch(e){}
-  _pintarSala();
-  _pintarMensajeEntrevista();
-  if(typeof showToast === 'function') showToast('Sala nueva creada');
-}
-
-function abrirSalaEntrevista(){
-  var u = salaEntrevista();
-  try { window.open(u, '_blank', 'noopener'); } catch(e){}
-}
-
-function _pintarSala(){
-  var e = document.getElementById('ent-sala-url');
-  if(e) e.textContent = salaEntrevista().replace(/^https?:\/\//,'');
-}
-
-function alternarEnlacePropio(){
-  usaEnlacePropio = !usaEnlacePropio;
-  var b = document.getElementById('ent-bloc-propio');
-  var t = document.getElementById('ent-propio-toggle');
-  if(b) b.style.display = usaEnlacePropio ? 'block' : 'none';
-  if(t) t.textContent = usaEnlacePropio ? 'Usar la sala que me ha creado CERCO' : 'Prefiero usar mi Meet o mi Zoom';
-  try { localStorage.setItem('cerco_entrevista_propio', usaEnlacePropio ? '1' : ''); } catch(e){}
-  _pintarMensajeEntrevista();
-}
-
-/* Quin enllac va al missatge: el seu si n ha posat, si no el de CERCO */
+/* Quin enllac va al missatge */
 function _enlaceEntrevista(){
-  if(usaEnlacePropio){
-    var i = document.getElementById('entrevista-link');
-    return i ? (i.value||'').trim() : '';
-  }
-  return salaEntrevista();
+  var i = document.getElementById('entrevista-link');
+  return i ? (i.value || '').trim() : '';
 }
 
 function elegirModoEntrevista(m){
@@ -136,7 +72,6 @@ function elegirModoEntrevista(m){
   });
   var v = document.getElementById('ent-bloc-video');
   if(v) v.style.display = (m === 'video') ? 'block' : 'none';
-  if(m === 'video') _pintarSala();
   try { localStorage.setItem('cerco_entrevista_modo', m); } catch(e){}
   _pintarMensajeEntrevista();
 }

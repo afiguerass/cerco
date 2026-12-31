@@ -189,7 +189,7 @@
       + (t.estado === 'cambio' ? '<span style="color:#8A5A00;"><b>Pide otro día'+(t.msgCambio ? ':' : '.')+'</b> '+e(t.msgCambio || '')+'</span>' : '')
       + '<div class="ag-a">'
       + (pasada ? '<button type="button" class="ag-btn pri" onclick="CERCO_abrirDesdeAgenda(\''+id+'\')">Valorar la entrevista</button>'
-          : (t.modo === 'video' && t.sala ? '<a class="ag-btn osc" href="'+e(t.sala)+'" target="_blank" rel="noopener">'+ico(I.video,'#fff',14)+'Entrar en la sala</a>' : ''))
+          : (t.modo === 'video' && t.sala ? '<a class="ag-btn osc" href="'+e(t.sala)+'" target="_blank" rel="noopener">'+ico(I.video,'#fff',14)+'Entrar en la videollamada</a>' : ''))
       + '<button type="button" class="ag-btn" onclick="CERCO_abrirDesdeAgenda(\''+id+'\')">'+ico(I.user,'#374151',14)+'Abrir ficha</button>'
       + (pasada ? '' : '<button type="button" class="ag-btn" onclick="CERCO_abrirDesdeAgenda(\''+id+'\',true)">'+(t.estado === 'cambio' ? 'Proponer otro día' : 'Cambiar día u hora')+'</button>' + botonesCal(c))
       + '</div></div></div>';

@@ -63,7 +63,12 @@
     while(out.length < n){ d = new Date(d.getTime() + 86400000); if(d.getDay() !== 0 && d.getDay() !== 6) out.push(new Date(d)); }
     return out;
   }
-  function salaNueva(){ try{ if(typeof _nombreSala === 'function') return 'https://meet.jit.si/' + _nombreSala(); }catch(x){} return 'https://meet.jit.si/cerco-' + Math.random().toString(36).slice(2,14) + Math.random().toString(36).slice(2,10); }
+  /* El enlace de la videollamada lo pone la clínica: su Google Meet, su Zoom o
+     su Teams. CERCO no crea ninguna sala. Antes creaba una en un servicio
+     gratuito (meet.jit.si) que daba error 502 y dejaba al profesional fuera.
+     Se recuerda el último que puso, que casi siempre es el mismo. */
+  function salaGuardada(){ try{ return localStorage.getItem('cerco_entrevista_link') || ''; }catch(x){ return ''; } }
+  function guardarSala(u){ try{ localStorage.setItem('cerco_entrevista_link', (u || '').trim()); }catch(x){} }
   function lugarClinica(){ var c = {}; try{ c = CDB.clinica() || {}; }catch(x){} return [c.nom, c.adreca || c.direccion, c.ciutat].filter(Boolean).join(', '); }
   function textoCita(c){
     var nombre = primer(c.nombre), cu = P.dia && P.hora ? fechaCita(isoCita()) : '';
@@ -84,7 +89,7 @@
     var pref = String(c.modo || '').toLowerCase();
     P = { id:id, dia:null, hora:null, editado:false,
           modo: esVisita(c) ? (/video/.test(pref) ? 'video' : (/llamada/.test(pref) ? 'tel' : 'clinica')) : 'video',
-          sala: (c.cita && c.cita.sala) || salaNueva(), lugar: (c.cita && c.cita.lugar) || lugarClinica() };
+          sala: (c.cita && c.cita.sala) || salaGuardada(), lugar: (c.cita && c.cita.lugar) || lugarClinica() };
     pintarProgramador();
     try{ box.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(x){}
   };
@@ -107,9 +112,14 @@
       + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px;">'
       + ['video','clinica','tel'].map(function(m){ return '<button type="button" onclick="_citaSet(\'modo\',\''+m+'\')" style="'+estBtn(P.modo===m)+'">'+MODO[m]+'</button>'; }).join('')
       + '</div>'
-      + (P.modo === 'video' ? '<div style="background:#0F1C3F;border-radius:10px;padding:11px 12px;margin-bottom:10px;"><div style="font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#8AB4FF;margin-bottom:5px;">SALA DE VÍDEO</div>'
-          + '<input id="cita-sala" value="'+e(P.sala)+'" oninput="_citaCampo(\'sala\', this.value)" aria-label="Enlace de la videollamada" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.1);border:none;border-radius:8px;padding:9px 10px;color:white;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;">'
-          + '<div style="font-size:11px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.45;">Sala creada por CERCO, sin nombres en la dirección. Si prefieres tu Meet o tu Zoom, pega aquí su enlace.</div></div>' : '')
+      + (P.modo === 'video' ? '<div style="background:#0F1C3F;border-radius:10px;padding:11px 12px;margin-bottom:10px;"><div style="font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#8AB4FF;margin-bottom:5px;">ENLACE DE LA VIDEOLLAMADA</div>'
+          + '<div style="font-size:11.5px;color:rgba(255,255,255,.7);margin-bottom:7px;line-height:1.45;">Crea la reunión en tu Google Meet, tu Zoom o tu Teams y pega aquí su enlace. ' + e(primer(c.nombre)) + ' entrará desde CERCO: se abre en el navegador y no tiene que instalar nada ni crearse ninguna cuenta.</div>'
+          + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;">'
+          + [['Google Meet','https://meet.google.com/new'],['Zoom','https://zoom.us/start/videomeeting'],['Teams','https://teams.microsoft.com/']].map(function(x){
+              return '<a href="'+x[1]+'" target="_blank" rel="noopener" style="text-decoration:none;background:rgba(255,255,255,.12);border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:700;color:white;">'+x[0]+' ↗</a>'; }).join('')
+          + '</div>'
+          + '<input id="cita-sala" value="'+e(P.sala)+'" oninput="_citaCampo(\'sala\', this.value)" placeholder="https://meet.google.com/…" aria-label="Enlace de la videollamada" style="width:100%;box-sizing:border-box;background:rgba(255,255,255,.1);border:none;border-radius:8px;padding:9px 10px;color:white;font-size:12.5px;font-family:ui-monospace,Menlo,monospace;">'
+          + '<div style="font-size:11px;color:rgba(255,255,255,.55);margin-top:6px;line-height:1.45;">Se guarda para la próxima vez. Compártelo solo con esa persona.</div></div>' : '')
       + (P.modo === 'clinica' ? '<input id="cita-lugar" value="'+e(P.lugar)+'" oninput="_citaCampo(\'lugar\', this.value)" placeholder="Dirección de la clínica" aria-label="Dirección" style="width:100%;box-sizing:border-box;border:1px solid #E5E7EB;border-radius:9px;padding:10px 12px;font-size:13.5px;font-family:inherit;margin-bottom:10px;">' : '')
       + (P.modo === 'tel' ? '<div style="font-size:12.5px;color:#4B5563;background:#F8F9FA;border-radius:9px;padding:10px 12px;margin-bottom:10px;">Le llamarás al <b>'+e(c.telefono || 'teléfono de su perfil')+'</b>.</div>' : '')
       + '<div style="font-size:11px;font-weight:800;letter-spacing:.5px;color:#6B7280;margin-bottom:6px;">MENSAJE</div>'
@@ -127,11 +137,12 @@
     var err = document.getElementById('cita-err');
     if(!P.dia) return err && (err.textContent = 'Elige el día.');
     if(!P.hora) return err && (err.textContent = 'Elige la hora.');
-    if(P.modo === 'video' && !/^https?:\/\/\S+\.\S+/.test(P.sala||'')) return err && (err.textContent = 'Pega un enlace de videollamada que empiece por https://');
+    if(P.modo === 'video' && !/^https?:\/\/\S+\.\S+/.test(P.sala||'')) return err && (err.textContent = 'Falta el enlace de la videollamada. Crea la reunión en tu Google Meet, tu Zoom o tu Teams y pega aquí su dirección (empieza por https://).');
     if(P.modo === 'clinica' && !(P.lugar||'').trim()) return err && (err.textContent = 'Escribe la dirección de la clínica.');
     if(!window._unaSolaVez('cita', 1500)) return;
     var nota = ((document.getElementById('cita-msg')||{}).value || '').trim() || textoCita(c);
     var cita = { fecha: isoCita(), modo: P.modo, sala: P.modo === 'video' ? P.sala.trim() : '', lugar: P.modo === 'clinica' ? P.lugar.trim() : '', estado: 'propuesta', v: Date.now() };
+    if(P.modo === 'video') guardarSala(P.sala);
     var b = document.getElementById('cita-ok'); if(b){ b.disabled = true; b.textContent = 'Enviando…'; }
     var campos = { cita: cita, nota: nota };
     if(c.estado !== 'entrevista') campos.estado = 'entrevista';
@@ -180,7 +191,7 @@
       + '<div style="font-size:12.5px;color:#4B5563;margin-top:2px;display:flex;align-items:center;gap:6px;">'+ico(t.modo==='video'?I.video:(t.modo==='tel'?I.phone:I.pin),'#6B7280',13)+e(MODO[t.modo]||'')+(t.lugar ? ' · '+e(t.lugar) : '')+'</div>'
       + (t.estado === 'cambio' && t.msgCambio ? '<div style="font-size:13px;color:#8A5A00;margin-top:8px;line-height:1.5;"><b>Su mensaje:</b> '+e(t.msgCambio)+'</div>' : '')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">'
-      + (t.modo === 'video' && t.sala ? '<a href="'+e(t.sala)+'" target="_blank" rel="noopener" style="background:#0F1C3F;color:white;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">'+ico(I.video,'white',13)+'Entrar en la sala</a>' : '')
+      + (t.modo === 'video' && t.sala ? '<a href="'+e(t.sala)+'" target="_blank" rel="noopener" style="background:#0F1C3F;color:white;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">'+ico(I.video,'white',13)+'Entrar en la videollamada</a>' : '')
       + '<button type="button" onclick="programarCita(\''+e(c.id)+'\')" style="background:white;border:1px solid #E5E7EB;border-radius:9px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#374151;cursor:pointer;font-family:inherit;">'+(t.estado==='cambio'?'Proponer otro día':'Cambiar día u hora')+'</button>'
       + '</div></div>';
     return h;

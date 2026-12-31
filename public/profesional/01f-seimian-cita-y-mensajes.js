@@ -311,6 +311,17 @@ function enlaceCalendario(s){
     + '&location=' + encodeURIComponent(t.lugar || (t.modo === 'video' ? 'Videollamada' : 'Por teléfono'));
   return 'https://calendar.google.com/calendar/render?' + q;
 }
+/* De qué es el enlace que ha puesto la clínica, para que el profesional sepa
+   qué se le va a abrir. Si no lo reconocemos, no se dice nada. */
+function plataforma(u){
+  u = String(u || '');
+  if(/meet\.google\./i.test(u)) return 'Google Meet';
+  if(/zoom\.(us|com)/i.test(u)) return 'Zoom';
+  if(/teams\.(microsoft|live)\./i.test(u)) return 'Teams';
+  if(/whereby\.com/i.test(u)) return 'Whereby';
+  if(/meet\.jit\.si/i.test(u)) return 'Jitsi';
+  return '';
+}
 function bloqueCitaC(s){
   var t = s.cita; if(!t) return '';
   var pasada = new Date(t.fecha) < new Date(Date.now() - 3600000);
@@ -319,7 +330,11 @@ function bloqueCitaC(s){
     + '<div class="cita-f">'+esc(fechaCitaC(t.fecha))+'</div>'
     + '<div class="cita-m">'+svg(t.modo === 'video' ? 'video' : (t.modo === 'tel' ? 'phone' : 'pin'), '#4B5563', 15)+esc(MODO_C[t.modo] || '')+(t.lugar ? ' · ' + esc(t.lugar) : '')
     + (t.modo === 'tel' ? ' · te llamarán al ' + esc((S.perfil||{}).telefono || 'teléfono de tu perfil') : '') + '</div>';
-  if(t.modo === 'video' && t.sala) h += '<a class="btn btn-p cita-sala" href="'+esc(t.sala)+'" target="_blank" rel="noopener">'+svg('video','#fff',16)+'Entrar en la sala</a><div class="hint" style="margin:6px 0 0;">Se abre en el navegador, sin instalar nada. Entra un par de minutos antes.</div>';
+  if(t.modo === 'video'){
+    if(t.sala) h += '<a class="btn btn-p cita-sala" href="'+esc(t.sala)+'" target="_blank" rel="noopener">'+svg('video','#fff',16)+'Entrar en la videollamada'+(plataforma(t.sala) ? ' ('+esc(plataforma(t.sala))+')' : '')+'</a>'
+      + '<div class="hint" style="margin:6px 0 0;">Se abre en el navegador, sin instalar nada ni crear ninguna cuenta. Entra un par de minutos antes.</div>';
+    else h += '<div class="hint" style="margin:6px 0 0;">La clínica todavía no ha puesto el enlace de la videollamada. Te lo enviará antes de la hora; si no te llega, escríbele por aquí.</div>';
+  }
   if(!pasada){
     if(t.estado === 'propuesta')
       h += '<div class="cita-acts"><button class="btn btn-p" id="cita-si" onclick="confirmarCita(\''+esc(s.id)+'\')">'+svg('check','#fff',16)+'Confirmo que voy</button><button class="btn btn-s" onclick="pedirOtroDia(\''+esc(s.id)+'\')">Necesito otro día</button></div>'

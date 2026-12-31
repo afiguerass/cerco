@@ -330,8 +330,9 @@ test('5. La clínica ve la solicitud, la ficha grande, me interesa, entrevista y
   await expect(page.getByText('CV Laura Prueba.pdf').locator('visible=true')).toHaveCount(0);
   await page.waitForTimeout(1500); // la ficha se vuelve a dibujar sola al abrirla (pasa a «vista»)
   await page.getByRole('button', { name: 'Me interesa', exact: true }).locator('visible=true').first().click();
-  await seVe(page, 'Laura pasa a «Me interesan». Ya ve que sigue en el proceso.');
-  await seVe(page, 'Te interesa');
+  await seVe(page, 'Guardado en «Me interesan». Laura está en esa pestaña de Candidatos y ya ve que sigue en el proceso.');
+  // y en la ficha se queda dicho en qué pestaña está
+  await seVe(page, 'está en la pestaña', { exact: false });
 
   await page.getByRole('button', { name: 'Invitar a entrevista' }).locator('visible=true').first().click();
   await expect(page.locator('#cita-ok')).toBeVisible();

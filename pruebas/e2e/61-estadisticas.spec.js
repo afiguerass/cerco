@@ -39,7 +39,7 @@ test('Estadísticas: «Me interesa» cuenta como contestada y las contrataciones
   // «Me interesa» en A: es una respuesta (1 de 2 contestadas) y A ya no «espera respuesta»
   await abrir('Higienista A');
   await c.getByRole('button', { name: 'Me interesa', exact: true }).locator('visible=true').first().click();
-  await expect(c.getByText('pasa a «Me interesan»', { exact: false }).locator('visible=true').first()).toBeVisible();
+  await expect(c.getByText('Guardado en «Me interesan»', { exact: false }).locator('visible=true').first()).toBeVisible();
   await c.evaluate(() => showScreen('stats'));
   await expect(cifras.locator('.mk-kpi', { hasText: 'contestadas' })).toContainText('50 %');
   await expect(cifras.locator('.mk-kpi', { hasText: /esperan tu respuesta/ })).toContainText('1');

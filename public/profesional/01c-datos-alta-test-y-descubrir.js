@@ -92,11 +92,12 @@ function refrescar(){
   if(window.CERCO_refrescarRebote) CERCO_refrescarRebote.apply(this, arguments);
   if(window.CERCO_refrescarHerramientas) CERCO_refrescarHerramientas.apply(this, arguments);
   if(window.CERCO_refrescarRecordatorios) CERCO_refrescarRecordatorios.apply(this, arguments);
+  // El número va al final, cuando las listas ya están dibujadas: así las
+  // etiquetas «Nuevo» de cada tarjeta no se las lleva por delante el repintado.
+  try{ refrescarBadge(); }catch(e){}
   return r;
 }
 function _refrescarBase(){
-  var n = Nube.uid ? pendientesC() : 0;
-  [['nav-cnt'],['tab-cnt']].forEach(function(a){ var e = $(a[0]); if(!e) return; e.textContent = n; e.style.display = n ? '' : 'none'; });
   if(S.vista === 'inicio') pintarInicio();
   if(S.vista === 'ofertas') pintarOfertas();
   if(S.vista === 'oferta') pintarDetalle();

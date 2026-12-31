@@ -249,7 +249,16 @@ Nube.cambiar = function(s, campos){
 /* ---------- mensajes ---------- */
 function vistosC(){ try{ return JSON.parse(localStorage.getItem('cerco_c_vistos_' + Nube.uid) || '{}'); }catch(e){ return {}; } }
 function marcarVistosC(s){ var v = vistosC(); v[s.id] = (s.mensajes || []).length; try{ localStorage.setItem('cerco_c_vistos_' + Nube.uid, JSON.stringify(v)); }catch(e){} }
-function sinLeerC(s){ var v = vistosC()[s.id] || 0; return (s.mensajes || []).slice(v).filter(function(x){ return x.de === 'clinica'; }).length; }
+function sinLeerC(s){
+  // Lo visto se guarda en la nube (profesional/11-avisos.js), así que vale igual
+  // en el móvil y en el ordenador. Si todavía no ha llegado, se usa lo de antes.
+  if(window.CERCO_msgsVistosPro){
+    var n = CERCO_msgsVistosPro(s.id);
+    if(n !== null) return Math.max(0, (s.mensajes || []).filter(function(x){ return x.de === 'clinica'; }).length - n);
+  }
+  var v = vistosC()[s.id] || 0;
+  return (s.mensajes || []).slice(v).filter(function(x){ return x.de === 'clinica'; }).length;
+}
 function pendientesC(){
   var n = 0;
   S.sols.forEach(function(s){ n += sinLeerC(s); if(s.estado === 'entrevista' && s.cita && s.cita.estado === 'propuesta') n++; });

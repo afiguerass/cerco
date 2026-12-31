@@ -34,6 +34,14 @@
     return Math.max(0, msgsClinica(s) - nAntes) + (p.slice(1).join('§') !== firma(s) ? 1 : 0);
   }
   window.CERCO_novedadesSol = novedadesSol;
+  /* Cuántos mensajes de la clínica ya ha leído en esta solicitud. null si
+     todavía no ha llegado lo guardado en la nube. Lo usa sinLeerC, que pinta
+     el «2 mensajes nuevos» de cada tarjeta. */
+  window.CERCO_msgsVistosPro = function(id){
+    if(!CERCO_Avisos.hayDatos()) return null;
+    var g = CERCO_Avisos.visto('sols', id);
+    return g ? (parseInt(g.split('§')[0], 10) || 0) : 0;
+  };
   function novedadInv(i){
     if(i.estado !== 'pendiente') return 0;                 // ya la contestaste
     return CERCO_Avisos.visto('invs', i.id) === 'pendiente' ? 0 : 1;

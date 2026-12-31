@@ -124,9 +124,18 @@ test('Profesional: número en Mis solicitudes y en Inicio, y se va al mirar', as
   });
   await expect.poll(cuenta, { timeout: 20_000 }).toBe('');
 
-  // 1. La clínica propone entrevista: le sale el número sin recargar
+  // 1. La clínica marca «Me interesa»: al profesional le sale el número aunque
+  //    no haya mensajes ni entrevista todavía
   await c.evaluate(() => showScreen('portal'));
   await expect.poll(() => c.evaluate(() => CERCO_candidaturas().length), { timeout: 30_000 }).toBe(1);
+  await c.evaluate(() => CERCO_meInteresa(CERCO_candidaturas()[0].id));
+  await expect.poll(cuenta, { timeout: 30_000 }).not.toBe('');
+  // y al abrir la solicitud se va
+  await p.evaluate(() => ir('solicitud', S.sols[0].id));
+  await expect.poll(cuenta, { timeout: 20_000 }).toBe('');
+  await p.evaluate(() => ir('ofertas'));
+
+  // 2. La clínica propone entrevista: le sale el número sin recargar
   await c.evaluate(() => abrirFichaCandidato(CERCO_candidaturas()[0].id));
   await c.waitForTimeout(1500);
   await c.getByRole('button', { name: 'Invitar a entrevista' }).locator('visible=true').first().click();
@@ -136,15 +145,15 @@ test('Profesional: número en Mis solicitudes y en Inicio, y se va al mirar', as
   await c.click('#cita-ok');
   await expect.poll(cuenta, { timeout: 30_000 }).not.toBe('');
 
-  // 2. Y la solicitud lleva su etiqueta «Nuevo» en la lista
+  // 3. Y la solicitud lleva su etiqueta «Nuevo» en la lista
   await p.evaluate(() => ir('solicitudes'));
   await expect(p.locator('.cerco-nuevo').locator('visible=true').first()).toBeVisible({ timeout: 20_000 });
 
-  // 3. Al abrirla, el número se va
+  // 4. Al abrirla, el número se va
   await p.evaluate(() => ir('solicitud', S.sols[0].id));
   await expect.poll(cuenta, { timeout: 20_000 }).toBe('');
 
-  // 4. Confirma la entrevista: en Inicio sale con su día y su hora
+  // 5. Confirma la entrevista: en Inicio sale con su día y su hora
   await p.getByRole('button', { name: 'Confirmo que voy' }).click();
   await expect.poll(() => p.evaluate(() => (S.sols[0].cita || {}).estado), { timeout: 20_000 }).toBe('confirmada');
   await p.evaluate(() => ir('inicio'));

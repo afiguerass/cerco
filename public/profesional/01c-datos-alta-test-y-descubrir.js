@@ -247,42 +247,123 @@ function pfAnadir(){
 document.addEventListener('keydown', function(e){ if(e.target && e.target.id === 'al-pf-n' && e.key === 'Enter'){ e.preventDefault(); pfAnadir(); } });
 
 /* ---------- preséntate con Seimian ----------
-   Tres preguntas de un toque y Seimian escribe tres versiones con lo que
-   ya sabe de ti (profesión, experiencia, puntos fuertes). Tú eliges una y
-   la retocas. En la versión real lo escribe un modelo de IA. */
-var PIA = { gusta:'', busca:'', extra:'' };
+   Dos preguntas de un toque y te escribimos tres versiones con lo que ya
+   has puesto en tu perfil: profesión, años, titulación, dónde has
+   trabajado, tus puntos fuertes, tu forma de trabajar, la jornada que
+   buscas y tu zona. No lo escribe ninguna máquina que piense: son tus
+   propios datos contados de tres maneras distintas. Eliges una y la
+   cambias todo lo que quieras antes de guardar: el texto queda en el
+   recuadro, no se guarda solo. */
+var PIA = { v: [], tonos: ['Cercana', 'Profesional', 'Corta'] };
+
+// «a», «a y b», «a, b y c»
+function _listaY(l){
+  l = (l || []).filter(Boolean);
+  if(!l.length) return '';
+  if(l.length === 1) return l[0];
+  return l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1];
+}
+// «Llevo 3 años trabajando», según lo que haya elegido en «Experiencia»
+function _anosFrase(exp, corto){
+  if(/Sin experiencia/.test(exp)) return corto ? 'recién titulado/a' : 'Acabo de terminar mis prácticas';
+  if(/Menos de 1/.test(exp)) return corto ? 'con menos de un año de experiencia' : 'Llevo menos de un año trabajando';
+  if(!exp) return corto ? '' : 'Trabajo en el sector';
+  // «De 3 a 5 años» suena mal detrás de «con» o de «Llevo»: mejor «entre 3 y 5 años»
+  var e = exp.replace(/^De (\d+) a (\d+)/, 'entre $1 y $2').replace(/^Más de /, 'más de ');
+  e = e.charAt(0).toLowerCase() + e.slice(1);
+  return corto ? 'con ' + e + ' de experiencia' : 'Llevo ' + e + ' trabajando';
+}
+// Las clínicas donde ha trabajado, de las que haya puesto nombre
+function _centros(){
+  var n = (_exps || []).map(function(t){ return String(t.centro || '').trim(); }).filter(Boolean);
+  if(!n.length) return '';
+  if(n.length <= 2) return _listaY(n);
+  return _listaY(n.slice(0, 2)) + ' y otras ' + (n.length - 2) + (n.length - 2 === 1 ? ' clínica' : ' clínicas');
+}
+// Se van metiendo frases mientras quepan en los 400 caracteres del campo
+function _armar(frases){
+  var t = '';
+  frases.filter(Boolean).forEach(function(f){
+    f = f.replace(/\s+/g, ' ').replace(/ \./g, '.').replace(/\.\.+/g, '.').trim();
+    if(!f) return;
+    if(!/[.!?]$/.test(f)) f += '.';
+    var pru = t ? t + ' ' + f : f;
+    if(pru.length <= 400) t = pru;
+  });
+  return t;
+}
+function _min(s){ return s ? s.charAt(0).toLowerCase() + s.slice(1) : ''; }
+function _May(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+
 function abrirPresentacionIA(){
   cerrarModal();
   var ops = function(id, l){ return '<div class="chips" id="'+id+'" data-uno="1">'+l.map(function(x){ return '<span class="chip" data-v="'+esc(x)+'">'+esc(x)+'</span>'; }).join('')+'</div>'; };
   var m = document.createElement('div'); m.className = 'modal-bg'; m.id = 'modal';
   m.onclick = function(e){ if(e.target === m) cerrarModal(); };
-  m.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pia-t" style="max-width:520px;">'
-    + '<h2 id="pia-t">'+svg('sparkles','#B45309',18)+' Te ayudo a presentarte</h2><p>Contesta con un toque. Con eso y tu perfil te escribo tres versiones.</p>'
+  m.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pia-t" style="max-width:540px;">'
+    + '<h2 id="pia-t">'+svg('sparkles','#B45309',18)+' Te ayudo a presentarte</h2>'
+    + '<p>Contesta con un toque. Con eso y lo que ya has puesto en tu perfil te escribo tres versiones, y eliges la que más se parezca a ti.</p>'
     + '<div class="field"><label>Lo que más te gusta de tu trabajo</label>'+ops('pia-g', ['Ver al paciente salir tranquilo','Explicar bien los tratamientos','Que todo esté organizado','Aprender técnicas nuevas','Trabajar en equipo'])+'</div>'
-    + '<div class="field"><label>Qué buscas</label>'+ops('pia-b', ['Un equipo estable','Seguir formándome','Más responsabilidad','Buen horario','Una clínica cerca de casa'])+'</div>'
+    + '<div class="field"><label>Qué buscas en la clínica donde vayas</label>'+ops('pia-b', ['Un equipo estable','Seguir formándome','Más responsabilidad','Buen horario','Una clínica cerca de casa'])+'</div>'
     + '<div class="field"><label for="pia-x">Algo más de ti <span class="opc">(opcional)</span></label><input class="inp" id="pia-x" maxlength="120" placeholder="Ej: hablo inglés, me encanta la ortodoncia…"></div>'
     + '<div class="err" id="pia-err"></div><div id="pia-res"></div>'
     + '<div class="acts"><button class="btn btn-s" onclick="cerrarModal()">Cancelar</button><button class="btn btn-p" id="pia-btn" onclick="generarPresentacion()">'+svg('sparkles','#fff',15)+'Escribir</button></div></div>';
   document.body.appendChild(m);
   m.addEventListener('click', function(ev){ var c = ev.target.closest && ev.target.closest('#pia-g .chip, #pia-b .chip'); if(!c) return; var ya = c.classList.contains('on'); c.parentNode.querySelectorAll('.chip').forEach(function(x){ x.classList.toggle('on', x === c && !ya); }); });   // volver a tocar la elegida la quita
 }
+
 function generarPresentacion(){
   var g = (document.querySelector('#pia-g .chip.on')||{}).dataset, b = (document.querySelector('#pia-b .chip.on')||{}).dataset;
   if(!g || !b) return error('pia-err', 'Elige una opción en cada pregunta.');
   error('pia-err', '');
-  var prof = (val('al-prof') || 'profesional del sector dental').toLowerCase(), exp = val('al-exp'), x = val('pia-x').replace(/[.\s]+$/,'');
-  var fu = chipsSel('al-pf').map(function(f){ return f.toLowerCase(); });
-  var pf = fu.length ? (fu.length === 1 ? fu[0] : fu.slice(0,-1).join(', ') + ' y ' + fu[fu.length-1]) : '';
-  var anos = /Sin experiencia/.test(exp) ? 'Acabo de terminar mis prácticas' : (/Menos de 1/.test(exp) ? 'Llevo menos de un año trabajando' : (exp ? 'Llevo ' + exp.replace(/^De /,'de ').replace(/^Más de/,'más de').toLowerCase() + ' trabajando' : 'Trabajo'));
-  var gusta = g.v.charAt(0).toLowerCase() + g.v.slice(1), busca = b.v.charAt(0).toLowerCase() + b.v.slice(1);
-  var v = [
-    'Soy ' + prof + '. ' + anos + ' y lo que más me gusta es ' + gusta + '.' + (pf ? ' Destaco por ' + pf + '.' : '') + ' Busco ' + busca + '.' + (x ? ' ' + x.charAt(0).toUpperCase() + x.slice(1) + '.' : ''),
-    'Me gusta ' + gusta + ', y eso se nota en mi día a día como ' + prof + '.' + (pf ? ' Mis compañeros dirían que lo mío es ' + pf + '.' : '') + ' Ahora busco ' + busca + '.' + (x ? ' ' + x.charAt(0).toUpperCase() + x.slice(1) + '.' : ''),
-    anos + ' como ' + prof + '.' + (pf ? ' Aporto ' + pf + '.' : '') + ' Disfruto cuando consigo ' + gusta + '. Busco ' + busca + (x ? '. ' + x.charAt(0).toUpperCase() + x.slice(1) : '') + '.'
-  ].map(function(t){ return t.replace(/\.\./g,'.').slice(0, 400); });
-  $('pia-res').innerHTML = '<div class="pia-l">'+v.map(function(t, i){ return '<button type="button" class="pia-v" onclick="usarPresentacion('+i+')"><span class="pia-n">Versión '+(i+1)+'</span>'+esc(t)+'</button>'; }).join('')+'</div><p class="hint">Elige una. Luego puedes cambiar lo que quieras.</p>';
-  PIA.v = v; $('pia-btn').textContent = 'Escribir otras';
+
+  // Todo esto ya lo había puesto él: no le preguntamos dos veces lo mismo
+  var prof = val('al-prof') || 'profesional del sector dental';
+  var exp = val('al-exp'), tit = val('al-tit'), ciu = val('al-ciu');
+  var jor = (chipsSel('al-jor') || [])[0] || '', disp = (chipsSel('al-disp') || [])[0] || '';
+  var fu = (chipsSel('al-pf') || []).map(function(f){ return f.toLowerCase(); });
+  var pf = _listaY(fu.slice(0, 3));
+  var centros = _centros();
+  var d = (S.perfil || {}).disc;
+  var aporta = d && APORTA[d.dom] ? APORTA[d.dom] : '';
+  var x = val('pia-x').replace(/[.\s]+$/, '');
+  var gusta = _min(g.v), busca = _min(b.v);
+  var anosL = _anosFrase(exp, false), anosC = _anosFrase(exp, true);
+  var jorT = jor === 'Me da igual' ? '' : (jor === 'Completa' ? 'jornada completa' : 'jornada parcial');
+  var dispT = disp === 'Inmediata' ? 'Puedo empezar ya' : (disp && disp !== 'Más adelante' ? 'Puedo empezar ' + _min(disp) : '');
+
+  PIA.v = [
+    // 1 · Cercana: habla ella, en su tono
+    _armar([
+      'Soy ' + _min(prof) + ' y lo que más me gusta de mi trabajo es ' + gusta,
+      anosL + (centros ? ', y he pasado por ' + centros : ''),
+      aporta ? 'Donde más aporto es en ' + aporta : (pf ? 'Destaco por ' + pf : ''),
+      x ? _May(x) : '',
+      'Busco ' + busca + (ciu ? ', por la zona de ' + ciu : '')
+    ]),
+    // 2 · Profesional: los datos por delante, para leerlo de un vistazo
+    _armar([
+      _May(prof) + (anosC ? ' ' + anosC : '') + (tit ? '. ' + tit : ''),
+      centros ? 'He trabajado en ' + centros : '',
+      pf ? 'Destaco por ' + pf : '',
+      aporta ? 'Al equipo aporto ' + aporta : '',
+      'Busco ' + busca + (jorT ? ', con ' + jorT : ''),
+      dispT,
+      x ? _May(x) : ''
+    ]),
+    // 3 · Corta: dos frases, para quien no quiere enrollarse
+    _armar([
+      _May(prof) + (anosC ? ' ' + anosC : ''),
+      'Disfruto cuando consigo ' + gusta + (aporta ? ', y aporto ' + aporta : '') + '. Busco ' + busca
+    ])
+  ];
+
+  $('pia-res').innerHTML = '<div class="pia-l">'
+    + PIA.v.map(function(t, i){ return '<button type="button" class="pia-v" onclick="usarPresentacion('+i+')"><span class="pia-n">'+esc(PIA.tonos[i])+'</span>'+esc(t)+'</button>'; }).join('')
+    + '</div><p class="hint">Elige la que más se parezca a ti. Después puedes cambiar lo que quieras: no se guarda hasta que le des a «Guardar».</p>';
+  $('pia-btn').textContent = 'Escribir otras';
 }
+
 function usarPresentacion(i){ var t = PIA.v[i]; $('al-res').value = t; $('al-res-n').textContent = t.length; cerrarModal(); toast('Listo. Puedes retocarlo.'); try{ $('al-res').focus(); }catch(e){} }
 
 function altaGuardar(){

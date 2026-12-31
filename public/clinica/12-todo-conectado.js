@@ -111,18 +111,20 @@
       try{ CDB.renderTodo(); }catch(x){}
       if($('modal-cand')) abrirFichaCandidato(id, 'ver');
       if(quitar) aviso(nom(c) + ' vuelve a «Por contestar»');
-      else aviso(nom(c) + ' pasa a «Me interesan». Ya ve que sigue en el proceso.', 'Ver «Me interesan»', function(){ CERCO_verEtapa('int'); });
+      else aviso('Guardado en «Me interesan». ' + nom(c) + ' está en esa pestaña de Candidatos y ya ve que sigue en el proceso.', 'Ver la pestaña', function(){ CERCO_verEtapa('int'); });
     }).catch(function(){ aviso('No se ha podido guardar. Revisa tu conexión.'); });
   };
   function bloqueInteres(c){
     var id = e(c.id);
     if(c.interesa){
       var q = quedan(c), t = txtQuedan(q);
-      return '<div class="int-box on"><b>'+ico(I.star,'#0E9F6E',14)+' Te interesa.</b> '+e(nom(c))+' ve que sigue en el proceso. '
+      return '<div class="int-box on"><b>'+ico(I.star,'#0E9F6E',14)+' Guardado en «Me interesan».</b> '
+        + e(nom(c))+' está en la pestaña <b>«Me interesan»</b> de Candidatos, y ve que sigue en el proceso. '
         + (t ? t.charAt(0).toUpperCase() + t.slice(1) + ' para proponerle entrevista o cerrarlo con un motivo; después la solicitud se cierra sola.' : 'Proponle entrevista o ciérralo con un motivo.')
+        + ' <button type="button" class="int-lnk" onclick="CERCO_verEtapa(\'int\')">Ver la pestaña «Me interesan»</button>'
         + ' <button type="button" class="int-lnk" onclick="CERCO_meInteresa(\''+id+'\',true)">Quitar de «Me interesan»</button></div>';
     }
-    return '<div class="int-box"><div><b>¿Te gusta pero aún no quieres citarle?</b><span>Márcalo: pasa a «Me interesan», '+e(nom(c))+' ve que sigue en el proceso y tú tienes 5 días laborables para decidir.</span></div>'
+    return '<div class="int-box"><div><b>¿Te gusta pero aún no quieres citarle?</b><span>Márcalo y se guarda en la pestaña «Me interesan» de Candidatos: '+e(nom(c))+' ve que sigue en el proceso y tú tienes 5 días laborables para decidir.</span></div>'
       + '<button type="button" class="int-btn" onclick="CERCO_meInteresa(\''+id+'\')">'+ico(I.star,'#0E9F6E',15)+'Me interesa</button></div>';
   }
 

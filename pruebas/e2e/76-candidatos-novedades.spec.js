@@ -80,7 +80,14 @@ test('Candidatos se abre en las novedades, sin quedarse en la última oferta', a
   await c.evaluate(() => showScreen('portal'));
   await expect(c.locator('#etapa-tabs .etapa.on').locator('visible=true').first()).toContainText('Por contestar', { timeout: 20_000 });
 
-  // 5. Al contratar, «Contratada» sale una sola vez en la tarjeta
+  // 5. «Me interesa» confirma dónde se ha guardado, y el botón lleva a esa pestaña
+  await c.locator('#portal-reales .act-like').locator('visible=true').first().click();
+  const toast = c.locator('#guard-toast');
+  await expect(toast).toContainText('Guardado en «Me interesan»', { timeout: 20_000 });
+  await toast.locator('button').click();
+  await expect(c.locator('#etapa-tabs .etapa.on').locator('visible=true').first()).toContainText('Me interesan', { timeout: 20_000 });
+
+  // 6. Al contratar, «Contratada» sale una sola vez en la tarjeta
   await c.evaluate(() => abrirFichaCandidato(CERCO_candidaturas()[0].id));
   await c.waitForTimeout(1500);
   await c.getByRole('button', { name: 'Invitar a entrevista' }).locator('visible=true').first().click();

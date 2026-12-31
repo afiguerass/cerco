@@ -562,13 +562,19 @@ function elegirCV(inp){
   if(f.type !== 'application/pdf' && !/\.pdf$/i.test(f.name)) return toast('El CV tiene que estar en PDF.');
   if(f.size > CV_MAX_MB * 1048576) return toast('El PDF pesa ' + mb(f.size) + '. El máximo son ' + CV_MAX_MB + ' MB.');
   toast('Subiendo tu CV…');
+  var urlCV = '';
   aDataUrl(f).then(function(url){
     if(url.indexOf('data:;') === 0 || url.indexOf('data:application/octet-stream') === 0) url = 'data:application/pdf' + url.slice(url.indexOf(';'));
+    urlCV = url;
     return Nube.subirMedia('cv', url);
   }).then(function(meta){
     meta.nombre = String(f.name).slice(0, 80);
     var p = Object.assign({}, S.perfil); p.cv = meta; _mediaUrl.cv = null;
     return guardarYRepintar(p, 'CV guardado');
+  }).then(function(){
+    // Leer el CV y ofrecer rellenar los huecos del perfil, aquí en el propio
+    // móvil (profesional/15-cv-a-perfil.js). Si falla, el CV queda subido igual.
+    if(window.CERCO_mirarCV && urlCV) try{ CERCO_mirarCV(urlCV); }catch(e){}
   }).catch(function(){ toast('No hemos podido subir el CV. Revisa tu conexión.'); });
 }
 function quitarCV(){ var p = Object.assign({}, S.perfil); p.cv = null; _mediaUrl.cv = null; guardarYRepintar(p, 'CV quitado'); }

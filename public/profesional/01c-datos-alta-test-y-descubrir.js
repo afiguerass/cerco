@@ -92,6 +92,8 @@ function refrescar(){
   if(window.CERCO_refrescarRebote) CERCO_refrescarRebote.apply(this, arguments);
   if(window.CERCO_refrescarHerramientas) CERCO_refrescarHerramientas.apply(this, arguments);
   if(window.CERCO_refrescarRecordatorios) CERCO_refrescarRecordatorios.apply(this, arguments);
+  // ¿te han contratado, o has vuelto a buscar? (profesional/14-trabajando.js)
+  if(window.CERCO_revisarTrabajo) try{ CERCO_revisarTrabajo(); }catch(e){}
   // El número va al final, cuando las listas ya están dibujadas: así las
   // etiquetas «Nuevo» de cada tarjeta no se las lleva por delante el repintado.
   try{ refrescarBadge(); }catch(e){}

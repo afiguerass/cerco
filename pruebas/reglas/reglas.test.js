@@ -354,6 +354,14 @@ describe('Solicitudes: lo que decide la clínica', () => {
   test('otra clínica no puede contestar una solicitud que no es suya', async () => {
     await assertFails(updateDoc(doc(cuenta(OTRA_CLINICA), `candidaturas/${SOL}`), { estado: 'vista' }));
   });
+  test('la clínica puede marcar que esa persona ya no trabaja aquí', async () => {
+    await sembrar(`candidaturas/${SOL}`, solicitudBase({ estado: 'contratada' }));
+    await assertSucceeds(updateDoc(doc(cuenta(CLINICA), `candidaturas/${SOL}`), { yaNoTrabaja: '2027-03-01T10:00:00Z' }));
+  });
+  test('pero NO puede devolver a nadie al mercado por su cuenta', async () => {
+    await sembrar(`candidaturas/${SOL}`, solicitudBase({ estado: 'contratada' }));
+    await assertFails(updateDoc(doc(cuenta(CLINICA), `candidaturas/${SOL}`), { vuelvoABuscar: '2027-03-01T10:00:00Z' }));
+  });
 });
 
 describe('Solicitudes: lo que hace el profesional', () => {
@@ -366,9 +374,13 @@ describe('Solicitudes: lo que hace el profesional', () => {
     const db = cuenta(PRO);
     await assertFails(updateDoc(doc(db, `candidaturas/${SOL}`), { estado: 'contratada' }));
     await assertFails(updateDoc(doc(db, `candidaturas/${SOL}`), { estado: 'entrevista' }));
-    for (const campo of ['nota', 'motivo', 'interesa', 'contrato', 'acogida', 'clinicaId']) {
+    for (const campo of ['nota', 'motivo', 'interesa', 'contrato', 'acogida', 'clinicaId', 'yaNoTrabaja']) {
       await assertFails(updateDoc(doc(db, `candidaturas/${SOL}`), { [campo]: 'cambiado' }));
     }
+  });
+  test('el profesional sí puede decir que vuelve a buscar trabajo', async () => {
+    await sembrar(`candidaturas/${SOL}`, solicitudBase({ estado: 'contratada' }));
+    await assertSucceeds(updateDoc(doc(cuenta(PRO), `candidaturas/${SOL}`), { vuelvoABuscar: '2027-03-01T10:00:00Z' }));
   });
   test('no puede retirar una solicitud ya contratada o descartada', async () => {
     await sembrar(`candidaturas/${SOL}`, solicitudBase({ estado: 'contratada' }));

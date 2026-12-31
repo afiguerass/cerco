@@ -170,6 +170,8 @@ service cloud.firestore {
 
       // La clínica contesta: abre, «me interesa», entrevista con cita, descarta con motivo,
       // contrata, mensajes y seguimiento. No puede tocar los datos del profesional.
+      // Puede marcar «yaNoTrabaja» (esa persona se fue de la clínica), pero no
+      // «vuelvoABuscar»: volver al mercado lo decide solo el profesional.
       allow update: if cuentaReal()
                     && resource.data.clinicaId == request.auth.uid
                     && request.resource.data.candidatoUid == resource.data.candidatoUid
@@ -182,10 +184,12 @@ service cloud.firestore {
                          'sinExperiencia', 'jornada', 'disponibilidad', 'disc', 'encaje', 'discHist', 'discVeces',
                          'discCambio', 'geo', 'radio', 'kmOferta', 'foto', 'video', 'cv', 'mensaje', 'fecha',
                          'tipo', 'modo', 'destacada', 'invitada', 'origen', 'rebote', 'colegiado', 'colegio',
-                         'valorada', 'seguimientoC', 'preparada', 'contratoRecibido', 'ganVista']);
+                         'valorada', 'seguimientoC', 'preparada', 'contratoRecibido', 'ganVista',
+                         'vuelvoABuscar']);
 
       // El profesional: retira, se cierra por plazo, confirma o cambia la cita, escribe,
-      // valora, contesta el seguimiento y actualiza su test. No toca lo que decide la clínica.
+      // valora, contesta el seguimiento, dice «vuelvoABuscar» y actualiza su test.
+      // No toca lo que decide la clínica, ni «yaNoTrabaja», que lo marca ella.
       allow update: if cuentaReal()
                     && resource.data.candidatoUid == request.auth.uid
                     && request.resource.data.candidatoUid == resource.data.candidatoUid
@@ -194,7 +198,8 @@ service cloud.firestore {
                         || (request.resource.data.estado == 'retirada' && resource.data.estado in ['enviada', 'vista', 'entrevista'])
                         || (request.resource.data.estado == 'caducada' && resource.data.estado in ['enviada', 'vista']))
                     && !cambia().hasAny(['candidatoUid', 'clinicaId', 'ofertaId', 'nota', 'motivo',
-                         'interesa', 'interesaFecha', 'seguimientoCl', 'contrato', 'acogida']);
+                         'interesa', 'interesaFecha', 'seguimientoCl', 'contrato', 'acogida',
+                         'yaNoTrabaja']);
 
       // Solo el profesional, cuando elimina su cuenta
       allow delete: if cuentaReal() && resource.data.candidatoUid == request.auth.uid;

@@ -105,6 +105,10 @@ function publicarTalento(p){
   var modo = window.CERCO_modoElegido ? CERCO_modoElegido(p) : null;
   if(!modo) return;                                   // todavía no ha elegido
   var ref = Nube.db().collection('talento').doc(Nube.uid);
+  // Mientras trabajas en una clínica no sales en las búsquedas de las demás
+  // ni recibes invitaciones (profesional/14-trabajando.js). No se borra nada
+  // tuyo: al volver a buscar se publica otra vez igual que estaba.
+  if(p.trabajandoEn && p.trabajandoEn.sid){ ref.delete().catch(falloAlPublicar); return; }
   if(modo === 'solicito' || !p.disc || !p.profesion){ ref.delete().catch(falloAlPublicar); return; }
   var g = geoLimpio(p.geo);
   var d = {

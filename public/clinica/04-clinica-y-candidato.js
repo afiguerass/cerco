@@ -283,6 +283,22 @@
       .catch(function(){ i.value = t; if(typeof showToast === 'function') showToast('No se ha podido enviar. Revisa tu conexión.'); });
   };
 
+  /* La clínica dice que esa persona ya no trabaja aquí: vuelve a salir en las
+     búsquedas de las demás, sin tener que acordarse ella de hacerlo. */
+  window.CERCO_yaNoTrabaja = function(id){
+    var c = buscar(id); if(!c || c.estado !== 'contratada' || c.yaNoTrabaja) return;
+    if(!confirm('¿' + primer(c.nombre) + ' ya no trabaja en la clínica?\n\nVolverá a salir en las búsquedas de otras clínicas. No se borra nada.')) return;
+    if(!window._unaSolaVez('yanotrab', 1500)) return;
+    var b = document.getElementById('ya-no-trabaja'); if(b){ b.disabled = true; b.textContent = 'Guardando…'; }
+    Nube.cambiarCandidatura(c, { yaNoTrabaja: new Date().toISOString() }).then(function(){
+      if(typeof showToast === 'function') showToast(primer(c.nombre) + ' vuelve a salir en las búsquedas');
+      abrirFichaCandidato(id, 'ver');
+    }).catch(function(){
+      if(b){ b.disabled = false; b.textContent = primer(c.nombre) + ' ya no trabaja aquí'; }
+      if(typeof showToast === 'function') showToast('No se ha podido guardar. Revisa tu conexión.');
+    });
+  };
+
   /* ---------- contratar ---------- */
   window.abrirContratar = function(id){
     var c = buscar(id), box = document.getElementById('cand-acciones'); if(!c || !box) return;
@@ -334,7 +350,14 @@
         + '</div>';
       box.innerHTML = extra;
     } else if(c.estado === 'contratada'){
-      box.innerHTML = '<div style="background:#E8F8F1;border-radius:10px;padding:12px 14px;font-size:13px;color:#0B5B43;line-height:1.55;white-space:pre-line;"><b>Contratada.</b> La oferta está cerrada.'+(c.nota ? '\nTu mensaje: '+e(c.nota) : '')+'</div>';
+      // Mientras trabaja aquí no sale en las búsquedas de otras clínicas. Si se
+      // va, la clínica puede decirlo desde aquí y esa persona vuelve al mercado
+      // sin tener que acordarse de hacerlo ella (profesional/14-trabajando.js).
+      box.innerHTML = '<div style="background:#E8F8F1;border-radius:10px;padding:12px 14px;font-size:13px;color:#0B5B43;line-height:1.55;white-space:pre-line;"><b>Contratada.</b> La oferta está cerrada.'+(c.nota ? '\nTu mensaje: '+e(c.nota) : '')+'</div>'
+        + (c.yaNoTrabaja
+            ? '<div style="font-size:12.5px;color:#6B7280;margin-top:10px;line-height:1.5;">Marcaste que '+e(primer(c.nombre))+' ya no trabaja en la clínica. Vuelve a salir en las búsquedas.</div>'
+            : '<button type="button" id="ya-no-trabaja" onclick="CERCO_yaNoTrabaja(\''+e(c.id)+'\')" style="width:100%;margin-top:10px;background:white;color:#374151;border:1px solid #E5E7EB;border-radius:10px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">'+e(primer(c.nombre))+' ya no trabaja aquí</button>'
+              + '<div style="font-size:11.5px;color:#9CA3AF;margin-top:6px;line-height:1.45;">Mientras trabaja con vosotros no sale en las búsquedas de otras clínicas. Si se ha ido, márcalo y volverá a salir.</div>');
     }
     // la cita y las 24 h también cuando aún no se ha contestado
     if(c.estado === 'enviada' || c.estado === 'vista'){

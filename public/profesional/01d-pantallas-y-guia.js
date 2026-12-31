@@ -572,6 +572,8 @@ function retirar(id){
 /* ---------- perfil ---------- */
 function pintarPerfil(){
   var p = S.perfil || {};
+  // «Ahora trabajas en…», cuando una clínica te ha contratado (14-trabajando.js)
+  try{ var tb = $('pf-trabajando'); if(tb) tb.innerHTML = window.CERCO_bloqueTrabajando ? CERCO_bloqueTrabajando() : ''; }catch(e){}
   avatar($('pf-av'), p);
   try{ pintarMedia(); }catch(e){}
   $('pf-nom').textContent = p.nombre || 'Mi perfil';

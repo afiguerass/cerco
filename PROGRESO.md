@@ -567,10 +567,9 @@ han marcado en este sistema. Se arregla abriéndolas una vez.
 **Pendiente menor:** el documento de lo visto crece con cada solicitud. Para un piloto no
 es nada, pero si algún día hay miles habría que ir limpiando las viejas.
 
-## Bloque B · Mejoras (31 de diciembre) — EN MARCHA
+## Bloque B · Mejoras (31 de diciembre) — TERMINADO
 
-Diez puntos. Hechas las dos primeras tandas (8 de 10). No hace falta tocar las reglas
-de Firebase en ninguno de los ocho.
+Los diez puntos. Solo el 17 toca las reglas de Firebase; los otros nueve, no.
 
 **Tanda 1 — hecha**
 - **11. Guardar una oferta se nota.** El botón grande se pone azul macizo con letra
@@ -612,14 +611,29 @@ de Firebase en ninguno de los ocho.
   clínica: con esto se completa el punto 6 del Bloque A. En el móvil la barra pasa a
   seis pestañas. Prueba: `84-agenda-profesional`.
 
-**Tanda 3 — pendiente**
-- **8. Mensajes.** Sección en los dos lados, lista de conversaciones ordenada y
-  número de no leídos. Sin tocar Llamar / WhatsApp / Correo.
-- **17. Al contratar, fuera del mercado.** Ya existen «retirar las otras solicitudes»
-  y la pregunta a los 90 días, y se aprovechan. Falta: dejar de salir en «Buscar
-  talento», no recibir invitaciones mientras trabaja, el aviso «Ahora trabajas en
-  [clínica]», el botón «Vuelvo a buscar trabajo» y que la clínica pueda marcar que
-  esa persona ya no trabaja allí.
+**Tanda 3 — hecha**
+- **8. Mensajes.** Sección nueva en los dos lados con la lista de conversaciones:
+  una por clínica y oferta (profesional) o por persona y oferta (clínica), la más
+  reciente arriba, con la última frase, cuándo fue y cuántos mensajes nuevos hay.
+  El número también en el menú. El chat sigue dentro de la solicitud y de la ficha:
+  al tocar una conversación se abre ahí mismo, en los mensajes. Llamar, WhatsApp y
+  Correo no se tocan. En el móvil, el profesional lo tiene en un botón de la barra
+  de arriba (la de abajo ya está llena con seis pestañas) y la clínica dentro de
+  «Más». Prueba: `85-mensajes`.
+- **17. Al contratar, fuera del mercado.** La persona contratada deja de salir en
+  «Buscar talento» y no recibe invitaciones nuevas. No se borra nada: su perfil se
+  queda entero y se vuelve a publicar igual, con el mismo modo elegido. Vuelve de
+  tres maneras: el botón «Vuelvo a buscar trabajo» de su perfil, la clínica marca
+  «ya no trabaja aquí» en la ficha, o contesta que no a la pregunta de los 90 días
+  (que ya existía). En su perfil sale «Ahora trabajas en [clínica]. No apareces en
+  las búsquedas». Lo de retirar las otras solicitudes ya existía y se queda igual.
+  Pruebas: `86-fuera-del-mercado` (dos).
+
+**Reglas de Firebase (lo único del bloque que las toca)**
+Dos campos nuevos en `candidaturas`. La clínica puede marcar `yaNoTrabaja` pero no
+`vuelvoABuscar`: volver al mercado lo decide solo el profesional. Y el profesional
+no puede marcar `yaNoTrabaja`, que es lo que dice la clínica. Tres pruebas de
+reglas nuevas: 57 en total.
 
 ## Bloque A · Errores (31 de diciembre)
 Pedido por Asish en tres bloques (A errores, B mejoras, C ayudas para el profesional).

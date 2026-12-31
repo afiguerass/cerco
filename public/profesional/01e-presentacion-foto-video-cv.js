@@ -489,6 +489,39 @@ function gvPreparar(){
   }
   probar(nivel);
 }
+/* Portada automática: un fotograma del propio vídeo, para que la clínica no
+   vea un recuadro negro. Se coge un segundo después del principio, porque el
+   primer fotograma casi siempre sale oscuro o movido. Después se puede
+   cambiar en el editor, como hasta ahora. Si algo falla, se guarda sin
+   portada: nunca por esto se queda el vídeo sin subir. */
+function portadaAutomatica(){
+  return new Promise(function(ok){
+    var v = $('gv-v');
+    if(!v || !v.videoWidth || !isFinite(v.duration)) return ok(null);
+    var ini = GV.ini || 0, fin = GV.fin || v.duration;
+    var t = Math.min(ini + 1, Math.max(ini, fin - 0.2));
+    if(!isFinite(t) || t < 0) t = ini;
+    var antes = v.currentTime, hecho = false;
+    var reloj = setTimeout(function(){ acabar(null); }, 5000);
+    function acabar(r){
+      if(hecho) return; hecho = true;
+      clearTimeout(reloj);
+      v.removeEventListener('seeked', pintar);
+      try{ v.currentTime = antes; }catch(x){}
+      ok(r);
+    }
+    function pintar(){
+      try{
+        var W = 540, H = Math.round(W * v.videoHeight / v.videoWidth);
+        var c = document.createElement('canvas'); c.width = W; c.height = H;
+        c.getContext('2d').drawImage(v, 0, 0, W, H);
+        acabar({ img: c.toDataURL('image/jpeg', 0.8), t: Math.round((t - ini) * 10) / 10 });
+      }catch(x){ acabar(null); }
+    }
+    v.addEventListener('seeked', pintar);
+    try{ v.currentTime = t; }catch(x){ pintar(); }
+  });
+}
 /* Usar el vídeo grabado o subido y, después, avisar de que se puede editar (Fase 1: una sola versión) */
 function usarVideo(){
   var r = _usarVideoBase.apply(this, arguments);
@@ -498,9 +531,14 @@ function usarVideo(){
 function _usarVideoBase(){
   if(!GV.blob || !unaVez('usarV', 1500)) return;
   var b = $('gv-usar'); if(b){ b.disabled = true; b.textContent = 'Preparando…'; }
-  aDataUrl(GV.blob).then(function(url){
+  var portada = null;
+  portadaAutomatica().catch(function(){ return null; }).then(function(pt){
+    portada = pt;
+    return aDataUrl(GV.blob);
+  }).then(function(url){
     return Nube.subirMedia('video', url, function(k, n){ if(b) b.textContent = n > 1 ? ('Subiendo ' + k + ' de ' + n + '…') : 'Subiendo…'; });
   }).then(function(meta){
+    if(portada && portada.img){ meta.poster = portada.img; meta.posterT = portada.t; }
     meta.dur = Math.round(GV.dur);
     var gvv = $('gv-v'); if(gvv && gvv.videoWidth){ meta.w = gvv.videoWidth; meta.h = gvv.videoHeight; } else if(GV.w){ meta.w = GV.w; meta.h = GV.h; }
     if(GV.url){ try{ URL.revokeObjectURL(GV.url); }catch(e){} GV.url = null; GV.archivo = null; }
